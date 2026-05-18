@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>肺大细胞癌（LCC）病理学复阅评估</title>
+    <!-- 引入 Bootstrap CSS 使界面更专业美观 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; padding-bottom: 50px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .container { background-color: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 30px; }
+        h2, h3 { color: #2c3e50; border-bottom: 2px solid #e9ecef; padding-bottom: 10px; margin-bottom: 20px; margin-top: 30px; }
+        h4 { color: #34495e; margin-top: 20px; font-size: 1.1rem; font-weight: bold; }
+        .form-section { margin-bottom: 40px; }
+        .h-score-table th, .h-score-table td { vertical-align: middle; text-align: center; }
+        .h-score-input { width: 80px; margin: 0 auto; }
+        .total-score { font-weight: bold; color: #d35400; font-size: 1.1rem; }
+        .hidden-panel { display: none; background-color: #fff3cd; padding: 15px; border-left: 4px solid #ffc107; margin-top: 15px; }
+        .loss-type { display: none; margin-top: 10px; }
+        .patient-selector { background-color: #e9ecef; padding: 15px; border-radius: 8px; margin-bottom: 25px; border-left: 5px solid #0d6efd; }
+        .structure-row { margin-bottom: 8px; }
+        .toggle-box { background-color: #f1f3f5; padding: 10px 15px; border-radius: 6px; margin-bottom: 15px; border-left: 3px solid #6c757d; }
+        .section-details { display: none; padding-left: 15px; border-left: 2px dashed #dee2e6; margin-top: 10px; padding-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 class="text-center mb-4">肺大细胞癌（LCC）病理学复阅评估</h2>
+
+    <!-- 患者数据选择器 -->
+    <div class="patient-selector row align-items-center">
+        <div class="col-md-2 fw-bold text-primary">选择评估患者：</div>
+        <div class="col-md-10">
+            <select class="form-select border-primary fw-bold" id="patientSelect" onchange="loadPatientData()">
+                <option value="" selected disabled>-- 请选择待阅片的患者 (姓名 - 病理号) --</option>
+            </select>
+        </div>
+    </div>
+
+    <form id="lccForm">
+        <!-- 第一部分：基本信息及原始病理报告 -->
+        <div class="form-section">
+            <h3>第一部分：患者基本信息及原始病理报告</h3>
+            <div class="row g-3 mb-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">患者姓名</label>
+                    <input type="text" class="form-control" id="f_name" disabled>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">病理号</label>
+                    <input type="text" class="form-control" id="f_path_id" disabled>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">病案号</label>
+                    <input type="text" class="form-control" id="f_med_id" disabled>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">诊断时间</label>
+                    <input type="text" class="form-control" id="f_date" disabled>
+                </div>
+            </div>
+            
+            <div class="row g-3 mb-3">
+                <div class="col-md-12">
+                    <label class="form-label fw-bold">原始病理报告及诊断结论</label>
+                    <textarea class="form-control bg-light" id="f_report" rows="6" disabled></textarea>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-9">
+                    <label class="form-label fw-bold">免疫组化及分子检测结果</label>
+                    <textarea class="form-control bg-light" id="f_ihc" rows="4" disabled></textarea>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">是否科内会诊</label>
+                    <input type="text" class="form-control bg-light fw-bold" id="f_consult" disabled>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第二部分：组织学特征评估 -->
+        <div class="form-section">
+            <h3>第二部分：组织学特征评估</h3>
+
+            <!-- 一、 肺神经内分泌癌特征评估 -->
+            <div class="mt-4">
+                <div class="toggle-box d-flex align-items-center justify-content-between">
+                    <h4 class="m-0">一、 肺神经内分泌癌特征评估</h4>
+                    <div>
+                        <div class="form-check form-check-inline m-0 me-3">
+                            <input class="form-check-input" type="radio" name="ne_status" id="ne_status_yes" value="yes" onchange="toggleSubSection('ne')">
+                            <label class="form-check-label fw-bold text-success" for="ne_status_yes">有</label>
+                        </div>
+                        <div class="form-check form-check-inline m-0">
+                            <input class="form-check-input" type="radio" name="ne_status" id="ne_status_no" value="no" checked onchange="toggleSubSection('ne')">
+                            <label class="form-check-label fw-bold text-secondary" for="ne_status_no">无</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section-details" id="ne_details">
+                    <div class="row align-items-center structure-row">
+                        <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="ne1"><label class="form-check-label" for="ne1">菊形团/假腺样结构</label></div></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="ne1_slice" placeholder="出现切片号 (如: 5号)"></div>
+                        <div class="col-md-3"><input type="number" class="form-control form-control-sm" id="ne1_pct" placeholder="占比 (%)" min="0" max="100"></div>
+                    </div>
+                    <div class="row align-items-center structure-row">
+                        <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="ne2"><label class="form-check-label" for="ne2">栅栏状 (Palisading)</label></div></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="ne2_slice" placeholder="出现切片号"></div>
+                        <div class="col-md-3"><input type="number" class="form-control form-control-sm" id="ne2_pct" placeholder="占比 (%)" min="0" max="100"></div>
+                    </div>
+                    <div class="row align-items-center structure-row">
+                        <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="ne3"><label class="form-check-label" for="ne3">器官巢状 (Organoid nesting)</label></div></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="ne3_slice" placeholder="出现切片号"></div>
+                        <div class="col-md-3"><input type="number" class="form-control form-control-sm" id="ne3_pct" placeholder="占比 (%)" min="0" max="100"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 二、 肺腺癌特征评估 -->
+            <div class="mt-4">
+                <div class="toggle-box d-flex align-items-center justify-content-between">
+                    <h4 class="m-0">二、 肺腺癌特征评估</h4>
+                    <div>
+                        <div class="form-check form-check-inline m-0 me-3">
+                            <input class="form-check-input" type="radio" name="adeno_status" id="adeno_status_yes" value="yes" onchange="toggleSubSection('adeno')">
+                            <label class="form-check-label fw-bold text-success" for="adeno_status_yes">有</label>
+                        </div>
+                        <div class="form-check form-check-inline m-0">
+                            <input class="form-check-input" type="radio" name="adeno_status" id="adeno_status_no" value="no" checked onchange="toggleSubSection('adeno')">
+                            <label class="form-check-label fw-bold text-secondary" for="adeno_status_no">无</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-details" id="adeno_details">
+                    <div class="row align-items-center structure-row">
+                        <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="adeno1"><label class="form-check-label" for="adeno1">实体型 (Solid)</label></div></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="adeno1_slice" placeholder="出现切片号"></div>
+                        <div class="col-md-3"><input type="number" class="form-control form-control-sm" id="adeno1_pct" placeholder="占比 (%)" min="0" max="100"></div>
+                    </div>
+                    <div class="row align-items-center structure-row">
+                        <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="adeno2"><label class="form-check-label" for="adeno2">复杂腺体 (Complex glandular)</label></div></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="adeno2_slice" placeholder="出现切片号"></div>
+                        <div class="col-md-3"><input type="number" class="form-control form-control-sm" id="adeno2_pct" placeholder="占比 (%)" min="0" max="100"></div>
+                    </div>
+                    <div class="row align-items-center structure-row">
+                        <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="adeno3"><label class="form-check-label" for="adeno3">其它 (Other)</label></div></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="adeno3_slice" placeholder="出现切片号"></div>
+                        <div class="col-md-3"><input type="number" class="form-control form-control-sm" id="adeno3_pct" placeholder="占比 (%)" min="0" max="100"></div>
+                    </div>
+                    <div class="mt-2">
+                        <label class="form-label fw-bold">支持实体型腺癌的关键线索：细胞内黏液</label>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="mucin" id="mucin_yes" value="yes"><label class="form-check-label" for="mucin_yes">有</label></div>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="mucin" id="mucin_no" value="no"><label class="form-check-label" for="mucin_no">无</label></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 三、 肺鳞癌特征评估 -->
+            <div class="mt-4">
+                <div class="toggle-box d-flex align-items-center justify-content-between">
+                    <h4 class="m-0">三、 肺鳞癌特征评估</h4>
+                    <div>
+                        <div class="form-check form-check-inline m-0 me-3">
+                            <input class="form-check-input" type="radio" name="sq_status" id="sq_status_yes" value="yes" onchange="toggleSubSection('sq')">
+                            <label class="form-check-label fw-bold text-success" for="sq_status_yes">有</label>
+                        </div>
+                        <div class="form-check form-check-inline m-0">
+                            <input class="form-check-input" type="radio" name="sq_status" id="sq_status_no" value="no" checked onchange="toggleSubSection('sq')">
+                            <label class="form-check-label fw-bold text-secondary" for="sq_status_no">无</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-details" id="sq_details">
+                    <div class="row align-items-center structure-row">
+                        <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="sq1"><label class="form-check-label" for="sq1">角化型 (Keratinizing)</label></div></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="sq1_slice" placeholder="出现切片号"></div>
+                        <div class="col-md-3"><input type="number" class="form-control form-control-sm" id="sq1_pct" placeholder="占比 (%)" min="0" max="100"></div>
+                    </div>
+                    <div class="row align-items-center structure-row">
+                        <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="sq2"><label class="form-check-label" for="sq2">非角化型 (Non-keratinizing)</label></div></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="sq2_slice" placeholder="出现切片号"></div>
+                        <div class="col-md-3"><input type="number" class="form-control form-control-sm" id="sq2_pct" placeholder="占比 (%)" min="0" max="100"></div>
+                    </div>
+                    <div class="row align-items-center structure-row">
+                        <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="sq3"><label class="form-check-label" for="sq3">基底样模式 (Basaloid)</label></div></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="sq3_slice" placeholder="出现切片号"></div>
+                        <div class="col-md-3"><input type="number" class="form-control form-control-sm" id="sq3_pct" placeholder="占比 (%)" min="0" max="100"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 四、 肉瘤样癌与其他多形性改变 -->
+            <div class="mt-4">
+                <div class="toggle-box d-flex align-items-center justify-content-between">
+                    <h4 class="m-0">四、 肉瘤样癌与其他多形性改变</h4>
+                    <div>
+                        <div class="form-check form-check-inline m-0 me-3">
+                            <input class="form-check-input" type="radio" name="sarc_status" id="sarc_status_yes" value="yes" onchange="toggleSubSection('sarc')">
+                            <label class="form-check-label fw-bold text-success" for="sarc_status_yes">有</label>
+                        </div>
+                        <div class="form-check form-check-inline m-0">
+                            <input class="form-check-input" type="radio" name="sarc_status" id="sarc_status_no" value="no" checked onchange="toggleSubSection('sarc')">
+                            <label class="form-check-label fw-bold text-secondary" for="sarc_status_no">无</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-details" id="sarc_details">
+                    <div class="row align-items-center structure-row">
+                        <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="sarc1"><label class="form-check-label" for="sarc1">梭形细胞分化 (Spindle cell)</label></div></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="sarc1_slice" placeholder="出现切片号"></div>
+                        <div class="col-md-3"><input type="number" class="form-control form-control-sm" id="sarc1_pct" placeholder="占比 (%)" min="0" max="100"></div>
+                    </div>
+                    <div class="row align-items-center structure-row">
+                        <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="sarc2"><label class="form-check-label" for="sarc2">多核巨细胞分化 (Giant cell)</label></div></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="sarc2_slice" placeholder="出现切片号"></div>
+                        <div class="col-md-3"><input type="number" class="form-control form-control-sm" id="sarc2_pct" placeholder="占比 (%)" min="0" max="100"></div>
+                    </div>
+                    <div class="row align-items-center structure-row">
+                        <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="sarc3"><label class="form-check-label text-danger" for="sarc3">横纹肌样细胞形态 (Rhabdoid)</label></div></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="sarc3_slice" placeholder="出现切片号"></div>
+                        <div class="col-md-3"><input type="number" class="form-control form-control-sm" id="sarc3_pct" placeholder="占比 (%)" min="0" max="100"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第三部分：免疫组化定量评估 (H-Score) 与 SWI/SNF 模块 -->
+        <div class="form-section">
+            <h3>第三部分：免疫组化定量评估 (H-Score) 与 SWI/SNF 模块</h3>
+            
+            <h4>一、 谱系分化标记物 H-Score 评估</h4>
+            <table class="table table-bordered h-score-table">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 15%;">免疫组化切片号</th>
+                        <th style="width: 15%;">标记物</th>
+                        <th>弱染色 1+ (%)</th>
+                        <th>中度染色 2+ (%)</th>
+                        <th>强染色 3+ (%)</th>
+                        <th style="width: 15%;">总分 (H-Score)</th>
+                    </tr>
+                </thead>
+                <tbody id="hscore-body">
+                    <!-- JS 会在这里自动生成列表 -->
+                </tbody>
+            </table>
+
+            <h4>二、 SWI/SNF 染色质重塑复合物标记物</h4>
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>核心标记物</th>
+                        <th>表达状态</th>
+                        <th>缺失详情 (仅缺失时填写)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-bold">ARID1A</td>
+                        <td>
+                            <select class="form-select swi-select" id="swi-arid1a" onchange="toggleLossDetails('arid1a')">
+                                <option value="intact">完整表达</option>
+                                <option value="loss">表达缺失</option>
+                            </select>
+                        </td>
+                        <td>
+                            <div class="loss-type" id="loss-arid1a">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="arid1a_loss_type" id="arid1a_loss_complete" value="complete">
+                                    <label class="form-check-label" for="arid1a_loss_complete">完全缺失</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="arid1a_loss_type" id="arid1a_loss_partial" value="partial">
+                                    <label class="form-check-label" for="arid1a_loss_partial">部分缺失</label>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold">INI1 (SMARCB1)</td>
+                        <td>
+                            <select class="form-select swi-select" id="swi-ini1" onchange="toggleLossDetails('ini1')">
+                                <option value="intact">完整表达</option>
+                                <option value="loss">表达缺失</option>
+                            </select>
+                        </td>
+                        <td>
+                            <div class="loss-type" id="loss-ini1">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="ini1_loss_type" id="ini1_loss_complete" value="complete">
+                                    <label class="form-check-label" for="ini1_loss_complete">完全缺失</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="ini1_loss_type" id="ini1_loss_partial" value="partial">
+                                    <label class="form-check-label" for="ini1_loss_partial">部分缺失</label>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold text-danger">BRG1 (SMARCA4)</td>
+                        <td>
+                            <select class="form-select swi-select" id="swi-brg1" onchange="toggleLossDetails('brg1')">
+                                <option value="intact">完整表达</option>
+                                <option value="loss">表达缺失</option>
+                            </select>
+                        </td>
+                        <td>
+                            <div class="loss-type" id="loss-brg1">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="brg1_loss_type" id="brg1_loss_complete" value="complete">
+                                    <label class="form-check-label" for="brg1_loss_complete">完全缺失</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="brg1_loss_type" id="brg1_loss_partial" value="partial">
+                                    <label class="form-check-label" for="brg1_loss_partial">部分缺失</label>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- 条件触发的 SMARCA4-UT 鉴别面板 -->
+            <div id="smarca4-panel" class="hidden-panel rounded">
+                <h5 class="text-danger fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> 提示：检测到 BRG1 (SMARCA4) 缺失</h5>
+                <p>为准确鉴别胸部 SMARCA4 缺陷型未分化肿瘤 (SMARCA4-UT)，建议追加以下标志物染色评估：</p>
+                <div class="row">
+                    <div class="col-md-2 fw-bold">SMARCA2 (BRM)</div>
+                    <div class="col-md-10">
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="brm" id="brm_pos" value="阳性"><label class="form-check-label" for="brm_pos">阳性</label></div>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="brm" id="brm_neg" value="阴性"><label class="form-check-label" for="brm_neg">阴性 (共缺失)</label></div>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-2 fw-bold">CD34</div>
+                    <div class="col-md-10">
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="cd34" id="cd34_neg" value="阴性"><label class="form-check-label" for="cd34_neg">阴性</label></div>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="cd34" id="cd34_pos" value="异常弥漫强阳性"><label class="form-check-label text-danger" for="cd34_pos">异常弥漫强阳性</label></div>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-2 fw-bold">SOX2</div>
+                    <div class="col-md-10">
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="sox2" id="sox2_low" value="低/不表达"><label class="form-check-label" for="sox2_low">低/不表达</label></div>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="sox2" id="sox2_high" value="高水平表达"><label class="form-check-label text-danger" for="sox2_high">高水平表达</label></div>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-2 fw-bold">SALL4</div>
+                    <div class="col-md-10">
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="sall4" id="sall4_low" value="低/不表达"><label class="form-check-label" for="sall4_low">低/不表达</label></div>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="sall4" id="sall4_high" value="高水平表达"><label class="form-check-label text-danger" for="sall4_high">高水平表达</label></div>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-2 fw-bold">Claudin-4</div>
+                    <div class="col-md-10">
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="cldn4" id="cldn4_pos" value="阳性"><label class="form-check-label" for="cldn4_pos">阳性</label></div>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="cldn4" id="cldn4_neg" value="阴性"><label class="form-check-label text-danger" for="cldn4_neg">阴性</label></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第四部分：复阅结论 -->
+        <div class="form-section">
+            <h3>第四部分：复阅结论</h3>
+            <div class="mb-3">
+                <label class="form-label fw-bold">基于上述组织学形态与免疫表型的综合评估结论：</label>
+                <select class="form-select mb-3" id="conclusion_select">
+                    <option value="" selected disabled>请选择复阅诊断方向...</option>
+                    <option value="lcc">维持原诊断：肺大细胞癌 (LCC)</option>
+                    <option value="adeno">修正诊断：伴低分化/实体型倾向的肺腺癌</option>
+                    <option value="squamous">修正诊断：伴基底样或极局灶角化倾向的肺鳞状细胞癌</option>
+                    <option value="lcned">修正诊断：大细胞神经内分泌癌 (LCNEC)</option>
+                    <option value="smarca4">修正诊断：胸部 SMARCA4 缺陷型未分化肿瘤 (SMARCA4-UT)</option>
+                    <option value="sarcomatoid">修正诊断：肺肉瘤样癌 / 多形性癌</option>
+                    <option value="other">其它诊断 (请在下方备注详细说明)</option>
+                </select>
+                <label class="form-label fw-bold">复阅意见及备注：</label>
+                <textarea class="form-control" id="review_notes" rows="4" placeholder="请填写支持诊断修正的具体原因、异常表达模式的探讨或需要进一步分子检测的建议..."></textarea>
+            </div>
+        </div>
+
+        <div class="text-center mt-5 mb-3">
+            <button type="button" class="btn btn-success btn-lg px-5 me-3" onclick="exportToCSV()">保存并导出为 CSV / Excel 格式</button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    // ==========================================
+    // 核心数据区：包含全部 CSV 患者数据
+    // ==========================================
+    const patientsDatabase = [
+    {
+        "病理号": 758083,
+        "病案号": 1437643,
+        "姓名": "侯汉文",
+        "诊断结论": "（6）（左肺上叶）、（冰1）（左肺上叶肿物）（参见758026）\n    肺分化差的癌，结合免疫表型，考虑大细胞癌。肿瘤最大径6.5cm，累及脏层胸膜（pL1）及叶段支气管，可见脉管瘤栓及神经侵犯。支气管切缘未见癌，周围肺组织局部呈肺气肿改变。\n    淋巴结转移性癌（2/15）\n     肺外淋巴结              0/3\n     肺内淋巴结              1/3\n    （1）（5区+6区淋巴结）   1/2\n    （2）（11区淋巴结）      0/3\n    （3）（10区淋巴结）      0/3\n    （4）（9区淋巴结）       0/1\n    （5）（7区淋巴结）       0，纤维脂肪组织\npTNM：pT2bN2\n\n",
+        "免疫组化结果": "免疫组化结果显示：AE1/AE3(核周+)，CD56(-)，ChrA(-)，Syno(-)，CK5/6(灶状+)，P40(-)，P63(-)，CK7(灶状+)，TTF-1(-)，NapsinA(-)，Ki-67(+70～80%)。\n特殊染色结果显示：弹力纤维染色(显示脏层胸膜受累)。",
+        "科内会诊": "是",
+        "诊断时间": "2017/12/4"
+    },
+    {
+        "病理号": 770596,
+        "病案号": 1350604,
+        "姓名": "张虹",
+        "诊断结论": "（1）（右肺上叶楔形切除标本）、（5）（右肺上叶）、（冰1）（右肺上叶结节）（参见770389）\n   肺组织内见分化差的癌浸润，呈实性巢状结构，伴坏死。肿瘤最大径1.7cm，与周围组织界限较清楚。目前免疫组化结果不支持鳞状细胞癌（CK5/6、P40、P63阴性）、神经内分泌肿瘤（CD56、ChrA、Syno、TTF1阴性）、肺腺癌（特染阴性，TTF1、NapsinA阴性）。首先考虑肺大细胞癌，建议临床检查泌尿生殖系统（前列腺标记物P504S阳性）进一步除外转移。肿瘤未累及脏层胸膜及叶段支气管，未见明确脉管瘤栓和神经侵犯，支气管切缘未见癌。周围肺可见肺大泡形成。\n    淋巴结未见转移癌（0/14）\n     肺内淋巴结                 0/3\n     肺外淋巴结                 0/1\n    （2）（10区淋巴结）         0/1\n    （3）（右肺上叶12区淋巴结） 0/5\n    （4）（11区淋巴结）         0/3\n    （6）（2R+4R区淋巴结）      0/1\n    （7）（7区淋巴结）          0/1\npTNM：pT1bN0\n\n",
+        "免疫组化结果": "免疫组化结果显示：CK18(3+)，CK7(2+)，TTF-1(-)，NapsinA(-)，CK5/6(-)，P40(-)，P63(-)，CD56(-)，ChrA(-)，Syno(-)，GATA3(-)，P504S(3+)，PSA(-，已重复)，P501S(-)，ALK-VentanaD5F3(阴性)，ALK-Neg(阴性)，Ki-67(+70%)。\n特殊染色结果显示：AB/PAS(-)，粘卡(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2018/1/29"
+    },
+    {
+        "病理号": 775066,
+        "病案号": 1452092,
+        "姓名": "宫书军",
+        "诊断结论": "（7）（右肺中上叶）、（冰1）（右肺上叶肿物）（参见774995）\n    右肺上叶低分化癌，伴大片坏死。结合形态及免疫表型，考虑为大细胞癌。肿瘤最大径9cm，侵犯上叶脏层胸膜（pL2），与中叶肺膜粘连，未累及上叶叶段支气管及中叶叶段支气管，未累及中叶肺实质，未见明确脉管瘤栓及神经侵犯。上叶、中叶支气管切缘未见癌。中叶周围肺组织轻度肺气肿改变，上叶周围肺未见显著病变。\n（5）（右肺下叶肺大泡切除）\n    符合肺大泡。\n      淋巴结未见转移癌（0/23）\n        上叶肺外淋巴结             0/2\n        中叶肺外淋巴结             0/1\n        中叶肺内淋巴结             0/2\n       （1）（7区淋巴结）          0/8\n       （2）（9区淋巴结）          0/1\n       （3）（10区淋巴结）         0/3\n       （4）（11区淋巴结）         0/3\n       （6）（4r加2r区淋巴结）     0/3\n   分期：pT3N0\n",
+        "免疫组化结果": "免疫组化：CK18(3+)，AE1/AE3(两个蜡块2+)，CK5/6(-)，CK7(-)，NapsinA(-)，P40(-)，P63(-)，TTF-1(两个蜡块-)，CD56(-)，ChrA(-)，Syno(-)，ALK-VentanaD5F3(-)，ALK-Neg(-)，Ki-67(+70%)。\n   弹力纤维染色(显示胸膜受侵)",
+        "科内会诊": "否",
+        "诊断时间": "2018/2/6"
+    },
+    {
+        "病理号": 805319,
+        "病案号": 1478362,
+        "姓名": "臧连有",
+        "诊断结论": "（7）（左肺下叶）\n    左肺下叶分化差的癌，结合免疫组化结果，部分为低分化腺癌，呈实体性及腺泡型结构；部分呈实性巢状，伴灶状坏死，考虑大细胞癌。肿瘤最大径4.5cm，累及段支气管，未累及脏层胸膜（pL0）及叶支气管，散在多灶肺内播散，可见大量脉管瘤栓及神经侵犯。（冰1）（支气管切缘）（参见805255）未见癌。周围肺可见脉管瘤栓。\n    淋巴结未见转移癌（0/16）。\n      肺外淋巴结                 0/1\n     （1）（7区淋巴结）          0/3\n     （2）（4L区淋巴结）         0/2\n     （3）（10区淋巴结）         0/1\n     （4）（11区淋巴结）         0/5\n     （5）（5区淋巴结）          0/3\n     （6）（3区淋巴结）          0/1\npTNM分期：pT3N0\n",
+        "免疫组化结果": "免疫组化结果显示：AE1/AE3(3+)，CK7(3+)，NapsinA(腺癌3+)，TTF-1(腺癌3+)，CK5/6(-)，P40(-)，P63(个别+)，CD56(-)，ChrA(-)，Syno(-)，Ki-67(+70%)。",
+        "科内会诊": "是",
+        "诊断时间": "2018/6/6"
+    },
+    {
+        "病理号": 827135,
+        "病案号": 1313592,
+        "姓名": "韩同祥",
+        "诊断结论": "（2）（右肺中叶）、（冰1）（右肺中叶肿物）（参见827058）\n    肺分化差的癌，伴坏死，结合免疫组化首先考虑大细胞癌；肿瘤最大径3.3cm，局灶累及脏层胸膜，累及段支气管，未累及叶支气管；未见明确脉管瘤栓及神经侵犯；支气管切缘未见癌；周围肺未见明显异常。\n（4）（右肺上叶肺大泡）\n    肺组织内可见囊壁样结构，符合肺大泡；肺切缘未见明显异常。\n    淋巴结未见转移癌（0/30）\n     肺外淋巴结                                    0/1 \n     肺内淋巴结                                    0/2\n    （1）（肺叶间淋巴结（11区））                  0/3\n    （3）（隆突下淋巴结（7区））                   0/14\n    （5）（气管前腔静脉后淋巴结（2R+4R区））       0/7\n    （6）（气管前腔静脉后淋巴结、高位（2R区））    0/3\npTNM分期：pT2aN0\n免疫组化结果显示：\n腺癌标记：TTF-1(-)，CK7(-)，NapsinA(-)。\n鳞癌标记：P40(-)，P63(-)，CK5/6(灶状+)。\n神经内分泌标记：CD56(-)，ChrA(-)，Syno(-)。\n上皮标记及其它：AE1/AE3(3+)，CK18(3+)，Ki-67(密集区+60%)。\n特殊染色结果显示：弹力纤维染色(显示肿瘤穿透弹力纤维层)。\n\n\n",
+        "免疫组化结果": "腺癌标记：TTF-1(-)，CK7(-)，NapsinA(-)。\n鳞癌标记：P40(-)，P63(-)，CK5/6(灶状+)。\n神经内分泌标记：CD56(-)，ChrA(-)，Syno(-)。\n上皮标记及其它：AE1/AE3(3+)，CK18(3+)，Ki-67(密集区+60%)。\n特殊染色结果显示：弹力纤维染色(显示肿瘤穿透弹力纤维层)。",
+        "科内会诊": "否",
+        "诊断时间": "2018/8/27"
+    },
+    {
+        "病理号": 838061,
+        "病案号": 1509588,
+        "姓名": "王广太",
+        "诊断结论": "（4）（右肺上叶）\n    肺分化差的癌，主要呈实性巢片状排列，伴灶状坏死，结合免疫表型，符合大细胞癌。肿瘤大小9.5×9.5×7.5cm，累及脏层胸膜，未累及叶、段支气管，未见明确脉管瘤栓及神经侵犯。肿瘤旁肺组织呈肺大泡改变。支气管切缘未见癌。\n（5）（受侵的胸壁组织）\n    横纹肌及肋骨表面皮质中见癌浸润。（冰1）（胸壁切缘）未见肿瘤累及。\n（6）（右肺肺大泡）、（8）（右肺中叶肺大泡）\n    形态符合肺大泡，局部可见间皮增生及组织细胞聚集。\n    淋巴结未见明确肿瘤转移（0/23），部分淋巴结内可见出血及组织细胞聚集。\n      （1）（11区淋巴结）      0/4，局部可见出血及组织细胞聚集。\n      （2）（10区淋巴结）      0/4\n      （3）（7区淋巴结）       0/4\n      （7）（2R+4R区淋巴结）   0/4\n       肺外淋巴结              0/5\n       肺内淋巴结              0/2\npTNM分期：pT4N0（分期请结合临床）\n补充免疫组化结果:\n11号切片：AE1/AE3(3+),AFP(-),SALL4(-),Hepatocyte(1+),CD117(1+),CD5(-),CD56(-),ChrA(-),Syno(-),CR(-),GPC3(-),Inhibin(-),Melan-A(-),WT-1(-),Ki-67(50%+)；\n20号切片：AE1/AE3(-),CK18(-),WT-1(-)\n特殊染色结果:粘卡(-)。\n\n   ",
+        "免疫组化结果": "11号切片：AE1/AE3(3+),AFP(-),SALL4(-),Hepatocyte(1+),CD117(1+),CD5(-),CD56(-),ChrA(-),Syno(-),CR(-),GPC3(-),Inhibin(-),Melan-A(-),WT-1(-),Ki-67(50%+)；\n20号切片：AE1/AE3(-),CK18(-),WT-1(-)\n特殊染色结果:粘卡(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2018/10/15"
+    },
+    {
+        "病理号": 848487,
+        "病案号": 1515852,
+        "姓名": "高国栋",
+        "诊断结论": "（2）（右肺中叶）、（冰1）（右肺中叶肿物）（参见848399）\n    右肺中叶低分化腺癌，主要呈实体型和腺泡型，部分呈微乳头型。肿瘤最大径约4.3cm,肿瘤累及叶段支气管及脏层胸膜。支气管切缘未见癌，周围肺组织未见显著病变。\n（3）（右肺下叶背段楔形）、（8）（右肺下叶楔形）、（冰2）（右肺下叶背段结节）（参见848400）、（冰4）（右肺下叶背段结节2）（参见848426）\n    右肺下叶高-中分化腺癌，呈附壁型及腺泡型，肿瘤最大径约1cm，未见明确脉管瘤栓及神经侵犯。肿瘤未累及脏层胸膜，肺切缘未见肿瘤。周围肺组织局部呈纤维化改变。\n（7）（右肺上叶前段）、（冰3）（右肺上叶前段结节）（参见848402）\n    右肺上叶分化差的癌，免疫组化未提示分化，考虑大细胞癌。肿瘤最大径约1.3cm，未见明确脉管瘤栓及神经侵犯。肿瘤未累及脏层胸膜及段支气管。支气管切缘未见癌。周围肺组织局部呈纤维化伴轻度肺气肿改变。    \n淋巴结未见转移性癌（0/19）\n    （1）（右肺中叶支气管旁淋巴结）0/4\n    （4）（7区淋巴结）0/5\n    （5）（2R区淋巴结）0/4\n    （6）（4R区淋巴结）0/6\n pTNM：pT2bN0\n\n",
+        "免疫组化结果": "右肺中叶：ALK-Neg(-)，ALK-VentanaD5F3(-)，BRAF-V600E(-)，C-MET(2+)，EGFR(3+)，HER2(2+)，CK5/6(-)，NapsinA(2+)，P40(-)，P63(-)，TTF-1(3+)；右肺上叶叶：AE1/AE3(2+)，CD56(小灶+)，ChrA(-)，Ki-67(60%)，Syno(-)，TTF-1(-)，CK7(部分+)，NapsinA(-)，P40(-)，P63(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2018/11/15"
+    },
+    {
+        "病理号": 862537,
+        "病案号": 1525900,
+        "姓名": "张珍",
+        "诊断结论": "（4）（左肺上叶及部分下叶）、（冰1）（左肺上叶肿物）（参见862383）\n    左肺上叶分化差的非小细胞癌，结合免疫组化染色，首先考虑为大细胞癌。肿瘤最大径5cm，伴大片坏死。肿瘤累及脏层胸膜并侵及下叶肺组织，未累及叶、段支气管，周围肺组织部分呈阻塞性肺炎改变，部分伴显著间质纤维化及炭末沉着。支气管切缘及（冰2）（肺切缘）（参见862385）未见肿瘤。\n    淋巴结未见转移癌（0/7）\n    （1）（7区淋巴结）   0/4\n    （2）（9区淋巴结）   0/1\n    （3）（10区淋巴结）  0/2\npTNM分期：pT2bN0\n\n\n",
+        "免疫组化结果": "免疫组化结果显示：CK5/6(-)，CK7(2+)，NapsinA(-)，P40(-)，P63(-)，TTF-1(-)，AE1/AE3(2+)，CD56(灶+)，ChrA(-)，Ki-67(+70～80%)，Syno(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2019/1/12"
+    },
+    {
+        "病理号": 868921,
+        "病案号": 1197266,
+        "姓名": "袁明春",
+        "诊断结论": "（1）（右肺下叶楔形切除标本）、（冰1）（右肺下叶结节）（参见868871）\n    分化差的癌，呈实性结构，可见脉管瘤栓，结合免疫组化结果，考虑肺原发性大细胞癌，未见明确神经侵犯。肿瘤最大径1.3cm，未累及脏层胸膜（PL0），肺切缘未见癌。\n注：已调526367切片比对，与本次肺叶肿瘤形态不一致。\n\n",
+        "免疫组化结果": "免疫组化结果显示：CK5/6(-)，P40(-)，P63(-)，TTF-1(-)，CK7(3+)，P16(1+)。\n补充免疫组化结果显示：AE1/AE3(3+)，CK18(3+)，CD56(-)，ChrA(-)，Syno(-)，PAX8(-)，WT-1(-)，Ki-67(+60%)。\n特殊染色结果显示：AB/PAS(-)，粘卡(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2019/2/21"
+    },
+    {
+        "病理号": 884843,
+        "病案号": 1550644,
+        "姓名": "徐谦利",
+        "诊断结论": "（4）（左肺下叶）、（冰1）（左肺下叶肿物）（参见884647）\n    肺分化差的癌，伴大片坏死，部分呈腺样结构，结合免疫组化结果，考虑为大细胞癌，小灶呈神经内分泌分化。肿瘤最大径2.7cm，紧邻但未累及脏层胸膜，未累及叶、段支气管，未见明确脉管瘤栓及神经侵犯。支气管切缘未见癌。肿瘤周围可见细支气管化生，支气管上皮增生，纤维组织增生。周围肺组织未见显著病变。\n    淋巴结未见转移性癌（0/19）\n    （1）（9区淋巴结）      0/2\n    （2）（7区淋巴结）      0/2\n    （3）（10区淋巴结）     0/9\n    （5）（11区淋巴结）     0/1\n    （6）（4L区淋巴结）     0/1\n    （7）（5+6区淋巴结）    0/4\npTNM分期：pT1cN0\n",
+        "免疫组化结果": "免疫组化结果显示：CK18(3+)，CK5/6(-)，NapsinA(-)，P40(-)，P63(-)，TTF-1(-)，AE1/AE3(3+)，CD56(灶+)，ChrA(-)，Ki-67(80%+)，Syno(-)。\n特殊染色结果显示：弹力纤维染色(未显示脏层胸膜受累)。",
+        "科内会诊": "是",
+        "诊断时间": "2019/3/23"
+    },
+    {
+        "病理号": 899813,
+        "病案号": 1560513,
+        "姓名": "栾香会",
+        "诊断结论": "（5）（右肺中下叶）\n    肺分化差的癌，主要呈实性巢片状排列，伴坏死及淋巴细胞浸润，免疫表型未提示明确分化方向，考虑为大细胞癌。肿瘤大小2×1.4×0.8cm，位于右肺下叶根部，累及下叶叶、段支气管及下叶肺实质，侵犯肺门处血管壁外膜，未累及脏层胸膜、中间段支气管及中叶肺组织。可见神经侵犯，未见明确脉管瘤栓。支气管切缘未见癌。下叶周围肺未见明显病变。中叶周围肺呈肺气肿改变。\n    淋巴结可见转移性癌（6/19）\n      （1）（10区淋巴结）      6/7\n      （2）（7区淋巴结）       0/1\n      （3）（11区淋巴结）      0/1\n      （4）（2R+4R区淋巴结）   0/8\n      肺外淋巴结               0/2\npTNM：pT1bN1\n\n",
+        "免疫组化结果": "ALK-Neg(-)，ALK-VentanaD5F3(-)，BRAF-V600E(-)，C-MET(-)，EGFR(2+)，HER2(-)，CK18(1+)，CK5/6(-)，CK7(-)，NapsinA(-)，P40(-)，P63(-)，AE1/AE3(1+)，CD56(-)，ChrA(-)，Ki-67(+,80%阳)，Syno(-)，TTF-1(-)，LCA(-)，EBER(-)。",
+        "科内会诊": "是",
+        "诊断时间": "2019/6/12"
+    },
+    {
+        "病理号": 901273,
+        "病案号": 1559057,
+        "姓名": "张铁军",
+        "诊断结论": "（4）（左肺上叶）、（冰1）（左肺上叶肿物）（参见901126）\n    左肺上叶分化差的癌，伴退变、坏死，结合免疫组化结果符合大细胞癌。肿瘤最大径4.5cm，未见明确脉管瘤栓及神经侵犯，累及段支气管，未累及肺门大血管壁及脏层胸膜（PL0）。支气管切缘未见癌，癌旁肺组织纤维化及炎细胞浸润。\n    淋巴结未见转移性癌（0/17）\n    （1）（4L区淋巴结）      0/2\n    （2）（12组淋巴结）      0/2\n    （3）（11区淋巴结）      0/3\n    （5）（5+6区淋巴结）     0/5\n    （6）（7区淋巴结）       0/5\npTNM：pT2N0\n\n",
+        "免疫组化结果": "AE1/AE3(2+)，EMA(2+)，Vimentin(2+)，CK18(2+)，CK19(2+)，CK7(2+)，NapsinA(-)，P40(-)，P63(-)，CD56(1+)，ChrA(灶状+)，Syno(-)，NSE(-)，TTF-1(-)，ALK-Neg(-)，ALK-VentanaD5F3(-)，S-100(-)，Bcl-2(-)，CD34(-)，CD117(-)，CD99(1+)，Fli1(-)，D2-40(-)，Desmin(-)，Ki-67(+ 30%)。",
+        "科内会诊": "否",
+        "诊断时间": "2019/5/22"
+    },
+    {
+        "病理号": 912310,
+        "病案号": 1573079,
+        "姓名": "陈颖烜",
+        "诊断结论": "（3）（右肺上叶）、（冰1）（右肺上叶肿物）（参见912146）\n    肺分化差的非小细胞癌，现有免疫表型未能提示腺癌或鳞状细胞癌分化，考虑为大细胞癌可能性大，需补充AB/PAS特殊染色进一步鉴别。\n    肿瘤呈实性巢片状排列，伴坏死、纤维组织增生及淋巴细胞浸润。肿瘤最大径4.6cm，未见明确脉管瘤栓及神经侵犯；未累及脏层胸膜。支气管切缘未见癌。周围肺散灶细支气管周围化生及慢性炎细胞浸润。\n    淋巴结未见转移性癌（0/41）\n    （1）（10区淋巴结）      0/3\n    （2）（11区淋巴结）      0/2\n    （4）（2R及4R淋巴结）    0/16\n    （5）（3A淋巴结）        0/1\n    （6）（7区淋巴结）       0/5\n     肺外淋巴结              0/13\n     肺内淋巴结              0/1\n   分期：pT2bN0\n",
+        "免疫组化结果": "CK18(3+)，CK7(3+)，ALK-Neg(-)，ALK-VentanaD5F3(-)，BRAF-V600E(-)，C-MET(-)，EGFR(2+)，HER2(-)，CK5/6(-)，NapsinA(-)，P40(-)，P63(-)，TTF-1(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2019/6/11"
+    },
+    {
+        "病理号": 912355,
+        "病案号": 1572722,
+        "姓名": "苑金锐",
+        "诊断结论": "（8）（右肺上叶楔形）、（9）（右肺上叶）、（冰1）（右肺上叶肿物）（参见912295）\n    肺分化差的癌，主要呈实性巢片状生长，现有免疫表型未能提供确切分化方向；符合肺大细胞癌。肿瘤最大径2.6cm，伴坏死及较多急慢性炎细胞浸润，脏层胸膜见肿瘤侵及（PL1）；未累及叶、段支气管。支气管切缘未见癌。周围肺小灶间质纤维增生，伴炎细胞浸润及炭末沉积。\n    淋巴结可见转移性癌（26/42）（部分结节融合）\n    （1）（10区淋巴结）      5/5\n    （2）（7区淋巴结）       3/14\n    （3）（11区淋巴结）      2/2\n    （4）（12区淋巴结）      1/1\n    （5）（2+4R区淋巴结）    12/12\n    （6）（9区淋巴结）       1/5\n    （7）（2R区淋巴结）      1/1\n      肺外淋巴结             1/2\n   分期：pT2aN2\n\n",
+        "免疫组化结果": "免疫组化：CK18(2+)，CK5/6(-)，CK7(3+)，NapsinA(-)，P40(-)，P63(-)，TTF-1(-)，ALK-VentanaD5F3(-)，ALK-Neg(-)。\n   弹力纤维染色显示肿瘤侵犯脏层胸膜。",
+        "科内会诊": "否",
+        "诊断时间": "2019/6/13"
+    },
+    {
+        "病理号": 920359,
+        "病案号": 1578647,
+        "姓名": "赵继宝",
+        "诊断结论": "（6）（左肺下叶）、（冰1）（左肺下叶结节）（参见920281）\n    结合形态及免疫组化，符合肺大细胞癌。\n\n",
+        "免疫组化结果": "AE1/AE3(2+)，CK18(3+)，CK5/6(-)，CK7(-)，NapsinA(-)，P40(-)，P63(-)，TTF-1(-)，CD56(-)，ChrA(-)，Syno(-)，ALK-Neg(-)，ALK-VentanaD5F3(-)，Ki-67(约60%)。\n   特殊染色：AB/PAS(+/-)。\n   原位杂交: EBER(-)",
+        "科内会诊": "否",
+        "诊断时间": "2019/7/16"
+    },
+    {
+        "病理号": 921390,
+        "病案号": 1579004,
+        "姓名": "盛金明",
+        "诊断结论": "（冰1）（右肺下叶肿物）（参见921265）、（1）（右肺下叶楔形切除标本）、（3）（右肺下叶）\n    肺低分化癌，最大径2.1cm，未见明确脉管瘤栓及神经侵犯，未累及叶段支气管。支气管切缘未见癌。周围肺局灶淤血。\n（9）（肺大泡楔形切除标本）\n    符合肺大泡。\n    淋巴结未见转移性癌（0/8）\n     肺外淋巴结        0/2\n    （2）（7区淋巴结） 0/3\n    （4）（11区淋巴结）0/1\n    （5）（12区淋巴结）0/1\n    （6）（2R区淋巴结）0/1\n    （7）（4R区淋巴结）0, 另见少许纤维脂肪组织。\n    （8）（10区淋巴结）0，另见少许纤维脂肪组织。\n   分期：pT1cN0\n\n   注:本例肿瘤分化差，亚型特征不典型。目前上述免疫表型排除腺癌和鳞状细胞癌。建议 （1）排除肺外肿瘤病史；（2）补充内分泌标志物检测进一步鉴别神经内分泌癌或大细胞癌。",
+        "免疫组化结果": "CK18(2+)，CK5/6(-)，CK7(-，NapsinA(-)，P40(1+)，P63(-)，TTF-1(-)，ALK-Neg(-)，ALK-VentanaD5F3(-)，BRAF-V600E(-)，C-MET(-)，EGFR(3+)，HER2(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2019/7/9"
+    },
+    {
+        "病理号": 938669,
+        "病案号": 1593180,
+        "姓名": "李中计",
+        "诊断结论": "（冰1）（左肺上叶肿物）、（9）（左肺上叶）\n    肺分化差的癌，呈实性巢片状分布，可见瘤巨细胞，伴大片坏死，结合免疫组化结果，符合大细胞癌。肿瘤最大径6cm，累及脏层胸膜(PL1)，粘连部分横纹肌组织。累及段支气管，未累及叶支气管。可见神经侵犯，未见明确脉管瘤栓。周围肺未见明显异常。支气管切缘未见癌。\n    淋巴结未见转移癌（0/20）\n    肺外淋巴结                        0/2\n    肺内淋巴结                        0/1\n   （1）（肺门淋巴结（10区））        0/3\n   （2）（左侧气管旁淋巴结（4L区））  0/1\n   （3）（主动脉弓旁淋巴结（6区））   0/1\n   （4）（主动脉窗淋巴结（5区））     0/1\n   （5）（肺叶间淋巴结（11区））      0/2\n   （6）（肺段淋巴结（12区））        0/1\n   （7）（下段食管旁淋巴结（8区））   0/3\n   （8）（下肺韧带淋巴结（9区））     0/2\n   （10）（7区淋巴结）                0/3\npTNM:pT3N0\n\n",
+        "免疫组化结果": "免疫组化结果显示：CK18(2+)，CK5/6(1+)，CK7(1+)，NapsinA(-)，P40(散在+)，P63(-)，TTF-1(-)，Vimentin(2+)，AE1/AE3(3+)，CD56(-)，ChrA(-)，Syno(-)，ALK-Neg(-)，ALK-VentanaD5F3(-)，BRAF-V600E(-)，C-MET(1+)，EGFR(3+)，HER2(局灶+)，Ki-67(50%+)。\n特殊染色结果显示：弹力纤维染色(显示脏层胸膜受累，选择两个蜡块)。",
+        "科内会诊": "是",
+        "诊断时间": "2019/9/11"
+    },
+    {
+        "病理号": 972498,
+        "病案号": 1621608,
+        "姓名": "王书文",
+        "诊断结论": "（9）（左肺下叶）、（冰1）（左肺下叶肿物）（参见972473）\n    肺分化差的癌，伴大片坏死，部分肿瘤细胞胞浆透明，免疫组化结果未能提示分化方向，结合形态，首先考虑为大细胞癌。肿瘤最大径4.2cm，累及脏层胸膜（PL1），未累及叶、段支气管；未见明确脉管瘤栓及神经侵犯。周围肺组织可见支气管扩张及支气管上皮化生。支气管切缘未见肿瘤。\n    淋巴结未见转移性癌（0/38）\n    （1）（下段食管旁淋巴结（8区））0/1\n    （2）（下肺韧带淋巴结（9区））  0/1\n    （3）（肺门淋巴结（10区））     0/4\n    （4）（肺叶间淋巴结（11区））   0/7\n    （5）（肺段淋巴结（12区））     0/7\n    （6）（主动脉窗淋巴结（5区））  0/1\n    （7）（主动脉弓旁淋巴结（6区））0/2\n    （8）（隆突下淋巴结（7区））    0/8\n     肺外淋巴结                     0/2\n     肺内淋巴结                     0/5\npTNM：pT2bN0\n",
+        "免疫组化结果": "免疫组化结果显示：CK18(3+)，ALK-Neg(-)，ALK-VentanaD5F3(-)，CK5/6(-)，CK7(-)，NapsinA(-)，P40(-)，P63(-)，TTF-1(-)，CD56(-)，ChrA(-)，Syno(-)。。\n特殊染色结果显示：5号弹力纤维染色(肿瘤侵犯脏层胸膜，选择两个蜡块)，粘卡(-)，AB/PAS(-)。",
+        "科内会诊": "是",
+        "诊断时间": "2019/12/24"
+    },
+    {
+        "病理号": 974237,
+        "病案号": 1620331,
+        "姓名": "张世明",
+        "诊断结论": "（冰1）（右肺上叶肿物）（参见974170）、（2）（右肺上叶楔形切除标本）\n    肺分化差的癌，伴坏死，形态考虑分化差的神经内分泌癌，免疫组化染色未显示神经内分泌、鳞癌及腺癌分化，符合大细胞癌。肿瘤最大径3.5cm，肿瘤临近未累及脏层胸膜，未累及段支气管，未见明确脉管瘤栓及神经侵犯。周围肺组织散在纤维组织增生，炭沫沉积及肺泡上皮增生。肺切缘未见癌。\n（1）（前纵隔淋巴结（3A区））淋巴结未见转移癌（0/4）\npTNM分期：pT2aN0\n",
+        "免疫组化结果": "免疫组化结果：AE1/AE3(3+)，CD56(-)，ChrA(-)，Ki-67(+,80%)，Syno(-)，TTF-1(-)，CK18(3+)，CK5/6(-)，CK7(1+)，NapsinA(-)，P40(-)，P63(-)。\n特殊染色结果显示：弹力纤维染色(显示肿瘤未累及胸膜)。",
+        "科内会诊": "否",
+        "诊断时间": "2020/1/3"
+    },
+    {
+        "病理号": 979561,
+        "病案号": 1626849,
+        "姓名": "王天权",
+        "诊断结论": "（9）（左肺上叶）、（冰1）（左肺上叶肿物）（参见979508）\n     肺组织中见分化差的癌浸润伴坏死，目前免疫表型未提示明确分化方向，首先考虑为大细胞癌，请进一步结合临床情况。肿瘤最大径12cm，累及段支气管，未累及叶支气管及脏层胸膜。未见明确脉管瘤栓及神经侵犯。支气管切缘未见癌。周围肺组织局部细支气管上皮化生。\n    淋巴结可见转移性癌（2/28）\n    （1）（9区淋巴结）       0/2\n    （2）（7区淋巴结）       0/3\n    （3）（10区淋巴结）      0/1\n    （4）（5+6区淋巴结）     0/2\n    （5）（6区淋巴结）       0/2\n    （6）（4L淋巴结）        1/3\n    （7）（11区淋巴结）      0/4\n    （8）（12区淋巴结）      0/4\n     肺内淋巴结              1/7\npTNM：pT4N2（分期请结合临床）",
+        "免疫组化结果": "免疫组化结果显示：AE1/AE3(2+)，CD56(-)，ChrA(-)，Ki-67(+,50%)，Syno(-)，TTF-1(-)，CK18(2+)，CK5/6(灶状+)，CK7(小灶+)，NapsinA(-)，P40(-)，P63(-)。\n特殊染色结果显示：弹力纤维染色(未显示脏层胸膜受侵,择取两个蜡块)。",
+        "科内会诊": "是",
+        "诊断时间": "2020/1/7"
+    },
+    {
+        "病理号": 993566,
+        "病案号": 1410687,
+        "姓名": "王志强",
+        "诊断结论": "（冰5）（左肺下叶肿物）、（7）（左肺下叶）\n    肺组织内见分化差的癌浸润，呈实性巢状结构，伴多量坏死。免疫组化结果未提示明确分化方向，倾向大细胞癌的可能，请结合临床综合考虑。肿瘤最大径3.5cm，侵透脏层胸膜（PL2），未累及叶、段支气管，未见明确神经侵犯，支气管切缘未见癌。周围肺组织未见显著病变。\n    淋巴结转移性癌（2/39）。\n      肺外淋巴结                       0/4\n      肺内淋巴结                       0/6\n      （冰1）（肺叶间淋巴结（11区））  0/1\n      （冰2）（隆突下淋巴结（7区））   0/3\n      （冰3）（肺门淋巴结（10区））    0/3\n      （冰4）（B6支气管旁淋巴结）      0/3\n      （1）（下肺韧带淋巴结（9区））   0/4\n      （2）（肺叶间淋巴结（11区））    0/1\n      （3）（舌叶支气管旁淋巴结）      2/7\n      （4）（上肺静脉旁淋巴结）        0/1\n      （5）（5+6区淋巴结）             0/3\n      （6）（左侧气管旁淋巴结（4L区））0/3\npTNM分期：pT3N1（供临床参考）",
+        "免疫组化结果": "免疫组化结果显示：CK18(2+)，CK5/6(灶+)，CK7(2+)，NapsinA(-)，P40(-)，P63(-)，TTF-1(-)，AE1/AE3(2+)，CD56(-)，ChrA(-)，Ki-67(+35%)，Syno(-)，S-100(个别+)，NSE(-)。\n特殊染色结果显示：弹力纤维染色(显示肿瘤侵犯脏层胸膜)。",
+        "科内会诊": "否",
+        "诊断时间": "2020/8/17"
+    },
+    {
+        "病理号": 1017787,
+        "病案号": 1117033,
+        "姓名": "郭永",
+        "诊断结论": "“右肺上叶癌切除后”\n（1）（左肺下叶楔形切除标本）、（冰1）（左肺下叶肿物）\n    分化差的癌，结合免疫组化染色结果，符合大细胞癌，伴大量淋巴细胞浸润，肿瘤最大径3.5cm，累及脏层胸膜（PL1），可见脉管瘤栓，未见神经侵犯。（闭合器）肺切缘未见癌。周围肺呈阻塞性肺炎改变。\n\npTNM分期：pT2a\n",
+        "免疫组化结果": "免疫组化结果显示：AE1/AE3(3+)，CK18(3+)，CK5/6(散在1+)，CK7(3+)，TTF-1(-)，NapsinA(-)，P40(-)，P63(-)，ChrA(-)，Syno(-)，CD56(-)，Ki-67(+30%)，EBER(-)。\n特殊染色结果显示：弹力纤维染色(显示脏层胸膜受累)，粘卡(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2021/2/7"
+    },
+    {
+        "病理号": 1042758,
+        "病案号": 1722532,
+        "姓名": "郭沸涛",
+        "诊断结论": "（8）（左肺上叶）、（冰2）（左肺上叶肿物）\n    肺分化差的非小细胞肺癌，免疫组化结果未提示明确分化方向，考虑为大细胞癌，局灶伴神经内分泌表达。肿瘤最大径7.5cm，累及叶、段支气管，紧邻但未累及脏层胸膜。可见脉管瘤栓，未见明确神经侵犯。周围肺组织见一灶非典型腺瘤样增生，镜下最大径1mm。（冰1）（左肺上叶支气管切缘）未见肿瘤。\n    淋巴结未见转移癌（0/15）\n     肺外淋巴结              0/2\n    （1）（4L区淋巴结）      0/4\n    （2）（10区淋巴结）      0/2\n    （3）（11区淋巴结）      0/1\n    （4）（7区淋巴结）       0/1\n    （5）（12区淋巴结）      0/3\n    （6）（5区淋巴结）       0/1\n    （7）（6区淋巴结）       0/1     \npTNM分期：pT4N0\n",
+        "免疫组化结果": "免疫组化结果显示：CK5/6(-)，NapsinA(-)，P40(-)，P63(-)，TTF-1(-)，AE1/AE3(3+)，CD56(-)，ChrA(灶+)，Ki-67(+80%)，Syno(灶+)，CK7(3+)；CK18(3+)，PD-L1 Neg(-)，PD-L1(22C3)(TPS：＜1%)。\n特殊染色结果显示：弹力纤维染色(显示脏层胸膜未受累)。",
+        "科内会诊": "否",
+        "诊断时间": "2021/8/4"
+    },
+    {
+        "病理号": 1053423,
+        "病案号": 1736085,
+        "姓名": "马长青",
+        "诊断结论": "（冰1）（左肺上叶结节）、（1）（左肺上叶楔形切除标本）、（5）（左肺上叶）\n    分化差的癌， 伴坏死。目前免疫表型未能提示分化方向，结合临床，考虑为肺大细胞癌。肿瘤最大径1.6cm，伴多量脉管瘤栓及气腔播散（STAS），未累及脏层胸膜（PL0）。周围肺及局部肺膜纤维化伴灶状钙化，小灶胸膜下肺泡上皮增生。支气管切缘未见癌。\n（2）（左肺下叶大泡）\n    符合肺大泡。\n    淋巴结未见转移性癌（0/12）\n    （3）（12区淋巴结）      0/1\n    （4）（11区淋巴结）      0/1\n    （6）（5区淋巴结）       0/1\n    （7）（6区淋巴结）       0/1\n    （8）（7区淋巴结）       0/1\n    （9）（10区淋巴结）      0/1\n     肺外淋巴结              0/2\n     肺内淋巴结              0/4\n  分期考虑为pT1bN0\n\n  注：肺大细胞癌是排除性诊断，需请结合临床除外转移可能；\n      必要时可加做肺癌相关NGS基因检查。",
+        "免疫组化结果": "  免疫组化：AE1/AE3(2+)，CD56(散灶+)，ChrA(-)，Syno(-)，TTF-1(-)，NUT(-)，P40(-)，Ki-67(约80%)。\n  特殊染色：AB/PAS(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2021/9/30"
+    },
+    {
+        "病理号": 1078417,
+        "病案号": 1769152,
+        "姓名": "王进如",
+        "诊断结论": "（冰1）（右肺上叶肿物）、（7）（右肺上叶）\n    分化差的癌，伴多量坏死，免疫组化结果表达不典型，首先考虑为肺大细胞癌（必要时行NGS检测进一步辅助诊断）。肿瘤最大径2.2cm，可见气腔播散（STAS）及神经侵犯，未见明确脉管瘤栓，肿瘤累及段支气管，未累及脏层胸膜（PL0）及叶支气管，周围肺组织可见间质平滑肌增生，局灶呈肺气肿改变。支气管切缘未见癌。\n    淋巴结未见转移性癌（0/20）\n     肺外淋巴结                                0/2\n     肺内淋巴结                                0/2\n    （1）（肺叶间淋巴结（11区））              0/1\n    （2）（肺门淋巴结（10区））                0/2 \n    （3）（气管前腔静脉后淋巴结、高位（2R区））0/1\n    （4）（气管前腔静脉后淋巴结、低位（4R区））0/7\n    （5）（隆突下淋巴结（7区））               0/4\n    （6）（下段食管旁淋巴结（8区））           0/1\npTNM：pT1cN0\n",
+        "免疫组化结果": "免疫组化结果显示：CK18(2+)，CK5/6(2+)，CK7(3+)，NapsinA(-)，P40(-)，P63(-)，TTF-1(-)，ChrA(-)，Syno(-)，Ki-67(+70%)。",
+        "科内会诊": "否",
+        "诊断时间": "2022/3/3"
+    },
+    {
+        "病理号": 1086142,
+        "病案号": 1756968,
+        "姓名": "宋海平",
+        "诊断结论": "（8）（左肺上叶）、（冰1）（左肺上叶结节）\n    肺分化差的非小细胞癌，呈实性巢片状结构，伴灶状坏死。结合免疫组化结果,考虑大细胞癌。肿瘤最大径1.5cm，未累及脏层胸膜（PL0）及叶支气管。可见脉管瘤栓及神经侵犯。支气管切缘未见癌。周围肺可见肺大泡形成，散在多灶平滑肌增生结节，伴肺泡上皮增生。\n    淋巴结转移性癌（2/14），累及淋巴结被膜外组织。\n     （1）（肺门淋巴结（10区））      0/2\n     （2）（主动脉窗淋巴结（5区））   0/1\n     （3）（主动脉弓旁淋巴结（6区）） 0/1\n     （4）（肺叶间淋巴结（11区））    0/1\n     （5）（肺段淋巴结（12区））      0/1\n     （6）（左侧气管旁淋巴结（4L区））0/1\n     （7）（隆突下淋巴结（7区））     0/1\n      肺外淋巴结                      1/1\n      肺内淋巴结                      1/5\npTNM分期：pT1bN1\n",
+        "免疫组化结果": "免疫组化结果显示：CK5/6(2+)，CK7(3+)，NapsinA(-)，P40(个别+)，P63(个别+)，TTF-1(-)，BRG1(+)，ALK-Neg(-)，ALK-VentanaD5F3(-)，PD-L1(22C3)(TPS=0%)，PD-L1 Neg(-)，NUT(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2022/6/14"
+    },
+    {
+        "病理号": 1089429,
+        "病案号": 1795757,
+        "姓名": "李景云",
+        "诊断结论": "（6）（左肺上叶）\n    肺分化差的癌，结合免疫组化，符合大细胞癌，可见肿瘤内血管侵犯，未见明确神经侵犯。肿瘤最大径3.1cm，累及脏层胸膜（PL1），未累及叶、段支气管。支气管切缘未见癌。周围肺组织胸膜表面可见多发纤维化结节，肺组织淤血改变。\n    淋巴结未见转移性癌（0/41）\n    （1）（肺叶间淋巴结（11区））    0/5\n    （2）（肺门淋巴结（10区））      0/9\n    （3）（主动脉弓旁淋巴结（6区）） 0/1\n    （4）（主动脉窗淋巴结（5区））   0/1\n    （5）（肺段淋巴结（12区））      0/3\n    （7）（左侧气管旁淋巴结（4L区））0/3\n    （8）（隆突下淋巴结（7区））     0/9\n    （9）（下段食管旁淋巴结（8区）） 0/2\n     肺外淋巴结                      0/5\n     肺内淋巴结                      0/3\npTNM分期：pT2aN0\n",
+        "免疫组化结果": "免疫组化结果显示：ALK-Neg(-)，ALK-VentanaD5F3(-)，NapsinA(-)，P40及P63(散在个别+)，TTF-1(-)，AE1/AE3(2+)，CD56(-)，ChrA(-)，Ki-67(+90%)，Syno(-)，INI1(+)，BRG1(+)，NUT(-)。\n特殊染色结果显示：弹力纤维染色(显示肿瘤侵犯脏层胸膜)。\n",
+        "科内会诊": "否",
+        "诊断时间": "2022/6/14"
+    },
+    {
+        "病理号": 1111097,
+        "病案号": 1828745,
+        "姓名": "张立发",
+        "诊断结论": "（冰1）（左肺下叶肿物）、（1）（部分左肺下叶）、（9）（左肺下叶）\n    肺分化差的癌，形态和免疫组化结果未提示明确分化方向，考虑为大细胞癌，肿瘤最大径1.8cm，可见多量气腔播散（STAS），未见明确脉管瘤栓及神经侵犯。肿瘤累及肺内小支气管，未累及叶、段支气管及脏层胸膜(PL0)。余肺组织可见炭末沉积伴纤维化及平滑肌结节状增生。支气管切缘未见癌。\n    淋巴结未见转移性癌（0/18）\n    （2）（肺门淋巴结（10区））     0/7\n    （3）（肺叶间淋巴结（11区））   0/1\n    （4）（下肺韧带淋巴结（9区））  0/1\n    （5）（下段食管旁淋巴结（8区））0/1\n    （6）（隆突下淋巴结（7区））    0/3\n    （7）（主动脉窗淋巴结（5区））  0/3\n    （8）（主动脉弓旁淋巴结（6区））0/1\n     肺外淋巴结                     0/1\npTNM：pT1bN0（供临床参考）",
+        "免疫组化结果": "3号蜡块：AE1/AE3(2+)，TTF-1(-)，CK7(2+)，CK18(2+)，CD56(-)，ChrA(-)，Syno(-)，NSE(-)，S-100(-)，CK5/6(灶状+)，P40(-)，P63(-)，NUT(-)，INI1(+)，BRG1(+)，Ki-67(+80%)，CD34(-)，SALL4(-)。原位杂交结果：EBER(-)。\n6号蜡块：CD31、D2-40(显示脉管)。",
+        "科内会诊": "否",
+        "诊断时间": "2022/11/22"
+    },
+    {
+        "病理号": 1173169,
+        "病案号": 1935725,
+        "姓名": "解涑波",
+        "诊断结论": "（8）（左肺下叶）、（冰1）（左肺下叶肿物）\n    肺分化差的癌，伴坏死，结合免疫组化结果，符合大细胞癌，局部伴神经内分泌分化。肿瘤最大径2.5cm，未累及脏层胸膜（PL0）及叶、段支气管，可见肿瘤沿气腔播散（STAS），未见明确脉管瘤栓及神经侵犯。支气管切缘未见癌。周围肺可见淋巴细胞聚集伴炭末沉积。\n    淋巴结未见转移性癌（0/21）。\n    （1）（下肺韧带淋巴结（9区））     0/1\n    （2）（隆突下淋巴结（7区））       0/3\n    （3）（肺叶间淋巴结（11区））      0/6\n    （4）（肺门淋巴结（10区））        0/1\n    （5）（肺段淋巴结（12区））        0/2\n    （6）（主动脉窗淋巴结（5区））     0/1\n    （7）（主动脉弓旁淋巴结（6区））   0/2\n     肺外淋巴结                        0/5\npTNM：pT1cN0\n\n",
+        "免疫组化结果": "免疫组化结果显示：AE1/AE3(3+)，CD56(1+)，ChrA(-)，Ki-67(+80%)，P53(+90%，呈错义突变表达方式)，Rb-1(+)，SSTR2(-)，Syno(-)，TTF-1(-)，CK5/6(-)，CK7(2+)，P40(-)，P63(-)，INI1(+)，BRG1(+)。",
+        "科内会诊": "是",
+        "诊断时间": "2023/12/12"
+    },
+    {
+        "病理号": 1199592,
+        "病案号": 1981405,
+        "姓名": "许贵文",
+        "诊断结论": "（冰1）（右肺下叶肿物）、（3）（右肺下叶及部分上叶）\n    右肺下叶低分化非小细胞癌，伴坏死，呈实性巢片状分布，结合免疫组化结果符合大细胞癌，伴有SMARCA4/BRG1缺失。肿瘤最大径7.9cm，局灶邻近脏层胸膜，邻近但未累及上叶肺组织，未累及下叶叶、段支气管，未见明确脉管瘤栓及神经侵犯，下叶支气管切缘及上叶肺切缘未见癌。下叶及上叶周围肺组织可见灶状炎细胞浸润。\n    淋巴结未见转移性癌（0/18）。\n    （1）（隆突下淋巴结（7区））               0/4\n    （2）（肺叶间淋巴结（11区））              0/2\n    （4）（气管前腔静脉后淋巴结、高位（2R区））0/8\n    （5）（气管前腔静脉后淋巴结、低位（4R区））0/3\n    （6）（肺门淋巴结（10区））                0/1\n    （7）（肺段淋巴结（12区））                0，肺组织\n",
+        "免疫组化结果": "免疫组化结果显示：P40(-)，TTF-1(-)，P53(+90%)，C-MET VentanaSP44(-)，EGFR(2+)，HER2(0)，PD-L1(SP263)(TC=0%)，PD-L1(SP263Neg)(-)。\npTNM：pT4N0\n————————————\n特殊染色结果显示：弹力纤维染色(未显示脏层胸膜受累及)。\n补充免疫组化结果显示：AE1/AE3(3+)，CK18(2+)，BRG1(-)，CK5/6(个别细胞+)，P63(-)，ChrA(-)，Syno(-)，INI1(+)，NUT(-)，S-100(灶+)，CD10(-)，CD117(-)，DOG1(-)，Ki-67(80%+)。",
+        "科内会诊": "否",
+        "诊断时间": "2024/4/23"
+    },
+    {
+        "病理号": 1206383,
+        "病案号": 1992579,
+        "姓名": "何新兴",
+        "诊断结论": "“结肠恶性肿瘤内镜切除术后”\n（冰1）（右肺上叶结节）、（7）（右肺上叶）\n    肺分化差的癌，伴坏死，结合形态及免疫组化结果考虑大细胞癌。肿瘤最大径3.8cm，未累及脏层胸膜（PL0）及叶、段支气管，可见脉管瘤栓，未见明确神经侵犯。支气管切缘未见癌。周围肺组织可见灶状纤维组织增生、细支气管化生、炎细胞浸润、炭末沉积及微小脑膜上皮样结节。\n    淋巴结未见转移性癌（0/15）\n    （1）（肺叶间淋巴结（11区））              0/3\n    （2）（肺门淋巴结（10区））                0/2\n    （3）（肺段淋巴结（12区））                0/2\n    （4）（13区淋巴结）                        0/2\n    （5）（气管前腔静脉后淋巴结、高位（2R区））0/2\n    （6）（气管前腔静脉后淋巴结、低位（4R区））0/1\n    （8）（隆突下淋巴结（7区））               0/2\n     肺内淋巴结                                0/1\npTNM：pT2aN0\n\n",
+        "免疫组化结果": "免疫组化结果显示：C-MET VentanaSP44(-)，EGFR(-)，HER2(0)，NUT(-)，P53(+95%，呈错义突变表达模式)，PD-L1(SP263)(TC=2%)，PD-L1(SP263Neg)(-)，CK5/6(灶+)，P63(-)，P40(-)，TTF-1(-)，NapsinA(-)，CD56(-)，ChrA(-)，Ki-67(+40%)，Rb-1(-)，SSTR2(-)，Syno(灶+)，CK7(2+)，CK20(-)，CDX-2(-)，INI1(+)，BRG1(3+)，SATB2(-)。\n原位杂交结果：EBER(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2024/5/27"
+    },
+    {
+        "病理号": 1233135,
+        "病案号": 2039842,
+        "姓名": "朱兴堂",
+        "诊断结论": "（冰1）（左肺下叶肿物）、（8）（左肺下叶）、（9）（左肺下叶楔形）\n    左肺下叶分化差的非小细胞癌，该例形态及免疫表型不典型，结合免疫组化染色，首先考虑为大细胞癌，部分伴神经内分泌表达。肿瘤最大径3.3cm，未累及脏层胸膜及叶、段支气管，未见明确脉管瘤栓及神经侵犯。周围肺组织局部伴纤维化及炭末沉积。支气管切缘未见肿瘤。\n    淋巴结未见转移性癌（0/21）\n    （1）（隆突下淋巴结（7区））    0/3\n    （2）（主动脉窗淋巴结（5区））  0/3\n    （3）（主动脉弓旁淋巴结（6区））0/1\n    （4）（下肺韧带淋巴结（9区））  0/2\n    （5）（肺门淋巴结（10区））     0/3\n    （6）（肺叶间淋巴结（11区））   0/2\n    （7）（下段食管旁淋巴结（8区））0/1\n    （10）（前纵隔淋巴结（3A区））  0/5\n     肺外淋巴结                     0/1\npTNM分期：pT2aN0\n",
+        "免疫组化结果": "免疫组化结果显示：AE1/AE3(2+)，CD56(灶+)，ChrA(个别细胞+)，Ki-67(+60-70%)，Rb-1(-)，Syno(部分+)，P40(-)，TTF-1(-)，CK18(1+)，BRG1(+)，INI1(+)，P63(-)，P53(+90%，呈错义突变表达方式)。",
+        "科内会诊": "否",
+        "诊断时间": "2024/11/25"
+    },
+    {
+        "病理号": 1255223,
+        "病案号": 2083046,
+        "姓名": "杨宝廷",
+        "诊断结论": "（冰1）（右肺上叶结节）、（8）（右肺上叶）\n    肺组织分化差的癌，主要呈实性型，伴坏死，结合免疫组化结果，符合大细胞癌。肿瘤最大径2.6cm，紧邻但未累及脏层胸膜（PL0）。周围另见一灶非典型腺瘤样增生，最大径0.2cm。未累及叶、段支气管，未见明确神经侵犯及脉管瘤栓。支气管切缘未见癌。周围肺未见特殊。\n    淋巴结未见转移性癌（0/14）\n    （1）（肺门淋巴结（10区））                0/1\n    （2）（肺叶间淋巴结（11区））              0/2\n    （3）（肺段淋巴结（12区））                0/3\n    （4）（13区淋巴结）                        0/3\n    （5）（气管前腔静脉后淋巴结、高位（2R区））0/1\n    （6）（气管前腔静脉后淋巴结、低位（4R区））0/1\n    （7）（隆突下淋巴结（7区））               0/1\n     肺内淋巴结                                0/2\npTNM：pT1cN0\n",
+        "免疫组化结果": "免疫组化结果显示：ALK-Neg(-)，ALK-VentanaD5F3(-)，BRAF-V600E(-)，C-MET VentanaSP44(1+,90%弱阳)，HER2(1+)，PD-L1(SP263)(TC=30%)，PD-L1(SP263Neg)(-)，TTF-1(-)。\n补充免疫组化结果显示：CK7(3+)，P53(-,呈无义突变表达)，BRG1(+)，NUT(-)，P40(-)，P63(-)，Ki-67(+40%)，Syno(-)，ChrA(-)，CK20(-)，SATB2(-)，PSA(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2025/3/13"
+    },
+    {
+        "病理号": 1271102,
+        "病案号": 2112138,
+        "姓名": "程跃森",
+        "诊断结论": "“肺癌新辅助化免治疗后”\n（冰1）（左肺上叶结节）、（7）（左肺上叶楔形切除标本）\n    经瘤床全部取材，肺组织内见少量低分化癌残存，结合免疫组化结果考虑为大细胞癌，瘤床最大径2.1cm，其间残存肿瘤呈散在多灶分布，肿瘤灶最大径0.4cm。肿瘤细胞部分退变，伴间质纤维组织增生、淋巴细胞浸润、组织细胞及多核巨细胞反应，结合病史，符合中度治疗反应（病理缓解率约80%）。肿瘤未累脏层胸膜（PL0）及段支气管，未见明确气腔播散（STAS）、脉管瘤栓及神经侵犯。段气管切缘及肺切缘均未见癌。周围肺局部可见肺大泡、间质纤维组织增生及淋巴细胞浸润。\n    淋巴结未见转移性癌（0/6）。\n    （1）（主动脉窗淋巴结（5区））    0/1       \n    （2）（主动脉弓旁淋巴结（6区））  0/1\n    （3）（隆突下淋巴结（7区））      0/1\n    （4）（肺门淋巴结（10区））       0/1\n    （5）（肺叶间淋巴结（11区））     0/1\n    （6）（肺段淋巴结（12区））       0/1\nypTNM分期：ypT1aN0",
+        "免疫组化结果": "免疫组化结果显示：ALK-Neg(-)，ALK-VentanaD5F3(-)，BRAF-V600E(-)，BRG1(+)，INI1(+)，C-MET VentanaSP44(1+)，HER2(1+)，PD-L1(SP263)(TC=90%)，PD-L1(SP263Neg)(-)，TTF-1(-)，NapsinA(-)，P40(-)，P63(-)，NUT(-)，Syno(-)。\n原位杂交结果：EBER(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2025/6/3"
+    },
+    {
+        "病理号": 1278755,
+        "病案号": 2128258,
+        "姓名": "刘建军",
+        "诊断结论": "（7）（左肺下叶）、（冰1）（左肺下叶结节）\n    左肺下叶分化差的癌，结合免疫组化结果，符合大细胞癌。肿瘤最大径2.7cm，未累及叶、段支气管，可见气腔播散（STAS）及肺内播散结节，未累及脏层胸膜（PL0），未见明确脉管瘤栓及神经侵犯。支气管切缘未见癌，周围肺组织可见散在炭末沉积。\n    淋巴结未见转移性癌（0/12）\n    （1）（肺门淋巴结（10区））           0/1\n    （2）（隆突下淋巴结（7区））          0/2\n    （3）（肺段淋巴结（12区））           0/1\n    （4）（13区淋巴结）                   0/1\n    （5）（主动脉窗淋巴结（5区））        0/1\n    （6）（主动脉弓旁淋巴结（6区））      0/1\n     肺外淋巴结                           0/2\n     肺内淋巴结                           0/3\npTNM：pT3N0",
+        "免疫组化结果": "免疫组化结果显示：AE1/AE3(3+)，CK7(3+)，CK5/6(灶+)，P40(-)，TTF-1(-)，ChrA(-)，Syno(-)，CD56(-)，INSM1(-,科研抗体)，P53(-,提示呈无义突变型表达模式)，Rb-1(+)，BRG1(+)，INI1(+)，NUT(-)，HER2(0)，Ki-67(+70%)，PD-L1(22C3)(TPS<1%)，PD-L1(22C3Neg)(-)。\n特殊染色结果显示：AB/PAS(-)。",
+        "科内会诊": "是",
+        "诊断时间": "2025/7/17"
+    },
+    {
+        "病理号": 1278756,
+        "病案号": 2124985,
+        "姓名": "曹余龙",
+        "诊断结论": "（7）（左肺上叶）、（冰1）（左肺上叶肿物）\n    左肺上叶分化差的癌，结合免疫组化结果，符合大细胞癌。肿瘤最大径2.5cm，未累及脏层胸膜（PL0）及叶、段支气管，可见气腔播散（STAS）及脉管瘤栓，未见明确神经侵犯。支气管切缘未见癌，周围肺组织可见散在炭末沉积。\n    淋巴结未见转移性癌（0/13）\n    （1）（主动脉窗淋巴结（5区））    0/1\n    （2）（主动脉弓旁淋巴结（6区））  0/1\n    （3）（肺门淋巴结（10区））       0/2\n    （4）（隆突下淋巴结（7区））      0/1\n    （5）（下段食管旁淋巴结（8区））  0/1\n    （6）（肺叶间淋巴结（11区））     0/1\n     肺外淋巴结                       0/4\n     肺内淋巴结                       0/2\npTNM：pT1cN0",
+        "免疫组化结果": "免疫组化结果显示：AE1/AE3(2+)，CK7(2+)，CD56(局灶+)，Syno(-)，ChrA(-)，INSM1(-,科研抗体)，TTF-1(-)，P63(-)，SSTR2(-)，Rb-1(-)，BRG1(+)，INI1(+)，NUT(-)，P53(+90%,呈突变型表达模式)，Ki-67(+60%)。",
+        "科内会诊": "否",
+        "诊断时间": "2025/7/11"
+    },
+    {
+        "病理号": 1299407,
+        "病案号": 2161033,
+        "姓名": "王维友",
+        "诊断结论": "（冰1）（左肺上叶结节）、（4）（左肺上叶）\n    肺分化差的癌，结合形态及免疫组化结果，符合大细胞癌。肿瘤最大径2.3cm，累及脏层胸膜（PL1），未累及叶、段支气管，未见明确脉管瘤栓、神经侵犯及气腔播散（STAS）。支气管切缘未见癌。周围肺组织局部可见纤维组织增生及炎细胞浸润。\n    淋巴结可见转移性癌（1/29）。\n    （1）（肺叶间淋巴结（11区））          0/2\n    （2）（主动脉窗淋巴结（5区））         0/2\n    （3）（主动脉弓旁淋巴结（6区））       0/2\n    （5）（隆突下淋巴结（7区））           0/9\n    （6）（左侧气管旁淋巴结（4L区））      0/1\n     肺内淋巴结                            1/7\n     肺外淋巴结                            0/6\npTNM：pT2aN1(分期请结合临床)",
+        "免疫组化结果": "免疫组化结果显示：AE1/AE3(3+)，CK7(3+)，CK5/6(2+)，BRG1(+)，INI1(+)，CD56(-)，Syno(-)，ChrA(-)，TTF-1(-)，NapsinA(-)，Rb-1(-)，P40(-)，P63(-)，CK20(-)，GATA3(-)，MC(1+)，WT-1(-)，NUT(-)，INSM1(-，免费科研抗体)，P53(-，提示无义突变表达方式)，Ki-67(+,70%)，CD31(显示血管)，D2-40(显示淋巴管)，PD-L1(22C3)(TPS﹤1%)，PD-L1(22C3Neg)(-)，ALK-VentanaD5F3(-)，ALK-Neg(-)，C-MET VentanaSP44(-)，HER2(1+)，CR(-)。\n特殊染色结果显示：弹力纤维染色(显示脏层胸膜受累)，粘卡(-)。",
+        "科内会诊": "是",
+        "诊断时间": "2025/11/12"
+    },
+    {
+        "病理号": 1310406,
+        "病案号": 2170663,
+        "姓名": "代立成",
+        "诊断结论": "（冰1）（右肺下叶肿物）、（6）（右肺下叶）\n    分化差的癌，目前免疫表型未显示明确分化方向，符合大细胞癌。肿瘤最大径3.8cm，累及亚段支气管，未累及叶、段支气管及脏层胸膜（PL0），未见明确脉管瘤栓、神经侵犯及气腔播散。支气管切缘未见癌。周围肺未见特殊。\n    淋巴结未见转移性癌（0/39）\n    （1）（隆突下淋巴结（7区））               0/8\n    （2）（肺叶间淋巴结（11区））              0/11\n    （3）（肺门淋巴结（10区））                0/1\n    （4）（中叶支气管旁淋巴结）                0/2\n    （5）（肺段淋巴结（12区））                0/1\n    （7）（气管前腔静脉后淋巴结、低位（4R区））0/3\n    （8）（气管前腔静脉后淋巴结、高位（2R区））0/1\n     肺内淋巴结                                0/8\n     肺外淋巴结                                0/4\npTNM：pT2aN0\n",
+        "免疫组化结果": "免疫组化结果显示：NapsinA(-)，P40(-)，TTF-1(-)，CD56(1+)，ChrA(-)，Syno(-)，Ki-67(+80%)，AE1/AE3(3+)，NUT(-)，BRG1(+)，INI1(+)，P53(-，显示无义突变表达)，Rb-1(+)，P63(-)，PD-L1(22C3)(TPS<1%)，PD-L1(22C3Neg)(-)，CK18(1+)。",
+        "科内会诊": "否",
+        "诊断时间": "2026/1/6"
+    },
+    {
+        "病理号": 1126480,
+        "病案号": 1849626,
+        "姓名": "耿会敏",
+        "诊断结论": "（3）（左肺上叶）\n    肺分化差的癌，伴大片坏死，免疫组化未提示明确分化方向，符合大细胞癌。肿瘤最大径4.5cm，侵犯脏层胸膜（PL2），未累及叶、段支气管。可见脉管瘤栓及肺内静脉侵犯。支气管切缘未见癌。周围肺局部纤维组织增生，伴淋巴细胞浸润。\n    淋巴结未见转移性癌（0/18）\n    （1）（肺叶间淋巴结（11区））   0/1\n    （2）（肺门淋巴结（10区））     0/1\n    （4）（主动脉窗淋巴结（5区））  0/1\n    （5）（主动脉弓旁淋巴结（6区））0/1\n    （6）（下肺韧带淋巴结（9区））  0/3\n    （7）（隆突下淋巴结（7区））    0/4\n     肺外淋巴结                     0/2\n     肺内淋巴结                     0/5\npTNM分期：pT2bN0",
+        "免疫组化结果": "免疫组化结果显示：AE1/AE3(2+)，CK7(2+)，TTF-1(-)，NapsinA(-)，P40(-)，P63(-)，CK5/6(个别+)，CD56(个别+)，Syno(-，择取两个蜡块)，ChrA(-，择取两个蜡块)，Ki-67(+80%)，P53(+90%)，Rb-1(-)，BRG1(+)，INI1(+)，PD-L1(22C3)(TPS＜1%)，PD-L1 Neg(-)，CK18(2+)。\n特殊染色结果显示：弹力纤维染色(显示脏层胸膜)。",
+        "科内会诊": "是",
+        "诊断时间": "2023/4/13"
+    },
+    {
+        "病理号": 1175835,
+        "病案号": 1894352,
+        "姓名": "鲁德传",
+        "诊断结论": "“新辅助化疗后”\n（11）（左肺下叶及部分上叶）\n    左肺下叶非小细胞癌，结合病史及免疫组化染色，考虑为大细胞癌。肿瘤镜下最大径1cm，累及下叶段支气管，未累及脏层胸膜、叶支气管及上叶肺组织。未见明确脉管瘤栓及神经侵犯。部分肿瘤细胞退变，间质伴显著纤维化、玻璃样变性、大量慢性炎细胞浸润及泡沫细胞聚集，考虑为重度治疗后改变（病理缓解率80%）。下叶支气管切缘及上叶肺切缘未见肿瘤。\n    淋巴结未见转移性癌（0/27）\n    （1）（下肺韧带淋巴结（9区））     0/1\n    （2）（隆突下淋巴结（7区））       0/2\n    （3）（肺门淋巴结（10区））        0/5\n    （4）（主动脉窗淋巴结（5区））     0/2\n    （5）（主动脉弓旁淋巴结（6区））   0/1\n    （6）（肺叶间淋巴结（11区））      0/1\n    （7）（舌段支气管旁淋巴结）        0/1\n    （8）（肺段淋巴结（12区））        0/2\n    （9）（下段食管旁淋巴结（8区））   0/1\n    （10）（左侧气管旁淋巴结（4L区）） 0/1\n     肺外淋巴结                        0/6\n     肺内淋巴结                        0/4\npTNM分期：ypT1aN0\n",
+        "免疫组化结果": "CK7(3+)，NapsinA(-)，P40(-)，P63(-)，TTF-1(-)，Syno(-)，ChrA(-)，CD56(-)，Ki-67(+60%)，NUT(-)，BRG1(3+)。",
+        "科内会诊": "否",
+        "诊断时间": "2023/12/8"
+    },
+    {
+        "病理号": 1231287,
+        "病案号": 2008029,
+        "姓名": "张志刚",
+        "诊断结论": "“肺癌化疗、免疫治疗后”\n（9）（左肺下叶）\n    肺分化差的癌，结合病史及免疫组化结果，考虑为大细胞癌，肿瘤最大径2.3cm，可见大片坏死（约占40%）、纤维组织增生伴炎细胞浸润，结合病史，考虑中度治疗后改变。未见明确神经侵犯。癌累及段支气管，未累及叶支气管及脏层胸膜（PL0）。支气管切缘未见癌，周围肺未见显著病变。\n    淋巴结可见转移性癌（5/24），伴治疗后改变。\n    （1）（肺叶间淋巴结（11区））          0/2\n    （2）（肺门淋巴结（10区））            0/1\n    （3）（肺段淋巴结（12区））            0/1\n    （4）（隆突下淋巴结（7区））           2/3\n    （5）（下段食管旁淋巴结（8区））       2/8\n    （6）（下肺韧带淋巴结（9区））         0/1\n    （7）（左侧气管旁淋巴结（4L区））      0/2\n    （8）（5+6区淋巴结）                   0/3\n     肺外淋巴结                            1/3\npTNM：ypT1cN2\n",
+        "免疫组化结果": "AE1/AE3(3+)，CD56(灶弱+)，ChrA(-)，Syno(-)，Ki-67(+95%)，P53(+95%，呈错义突变型表达)，Rb-1(表达减弱)，SSTR2(-)，TTF-1(-)，NapsinA(-)，P40(-)，CK5/6(-)，NUT(-)，CD34(显示脉管)，D2-40(显示淋巴管)。",
+        "科内会诊": "否",
+        "诊断时间": "2024/10/15"
+    },
+    {
+        "病理号": 1233556,
+        "病案号": 1991131,
+        "姓名": "穆运泽",
+        "诊断结论": "“左肺鳞癌术后”\n（冰1）（右肺上叶肿物）、（1）（解剖性部分右肺上叶（尖前段））\n    分化差的癌，小灶伴腺样结构，现有免疫表型提示肿瘤缺乏腺癌、鳞状细胞癌及神经内分泌癌分化，首先提示为肺大细胞癌。肿瘤最大径3.2cm，未累及脏层胸膜（PL0），未见明确脉管瘤栓、气腔播散及神经侵犯，段支气管切缘及肺切缘未见癌。周围肺组织呈阻塞性肺炎改变。\n    淋巴结未见转移性癌（0/18）\n    （2）（气管前腔静脉后淋巴结、高位（2R区））0/1\n    （3）（气管前腔静脉后淋巴结、低位（4R区））0/6\n    （4）（隆突下淋巴结（7区））               0/3\n    （5）（下肺韧带淋巴结（9区））             0/3\n    （6）（肺门淋巴结（10区））                0/3\n    （7）（肺叶间淋巴结（11区））              0/2\npTNM：pT2N0（T分期请结合临床）\n\n备注：镜下对比观察左肺肿物（病理号1207610）形态，结合免疫组化结果，符合中-低分化鳞状细胞癌。右肺上叶肿物镜下为低分化癌，分化差且恶性程度更高，腺癌、鳞癌及神经内分泌癌免疫表型均不表达，排除了SWI/SNF复合体缺陷型未分化癌，首先提示为肺大细胞癌。请进一步结合临床，必要时行分子NGS检测。",
+        "免疫组化结果": "免疫组化结果显示：CK5/6(1+)，P40(-)，P63(-)，TTF-1(-)，AE1/AE3(3+)，Syno(灶+)，ChrA(-)，CD56(-)，C-MET VentanaSP44(1+)，HER2(1+)，NUT(-)，PD-L1(SP263)(TC=2%)，PD-L1(SP263Neg)(-)，BRG1(+)，INI1(+)，CK18(弱+)，CK7(部分+)，NapsinA(-)；BRM（+），ARID1A（+）。\n原位杂交结果显示：EBER(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2024/10/28"
+    },
+    {
+        "病理号": 1237767,
+        "病案号": 2039986,
+        "姓名": "刘书文",
+        "诊断结论": "（冰1）（右肺下叶肿物），（7）（右肺下叶）\n    右肺下叶分化差的非小细胞癌，结合免疫组化结果，考虑为大细胞癌，建议进一步行肺癌相关基因检测。肿瘤最大径4.5cm；可见气腔播散（STAS），未见明确脉管癌栓及神经侵犯；未见胸膜侵犯（PL0）；累及段支气管；叶支气管切缘未见癌；周围肺组织可见支气管扩张，间质纤维组织增生及灶状平滑肌增生，肺泡腔组织细胞聚集，肺泡上皮细支气管化生及鳞状化生；\n    淋巴结未见转移性癌（0/15）\n     （1） （隆突下淋巴结（7区））                         0/6\n     （2） （肺门淋巴结（10区））                          0/2\n     （3） （肺叶间淋巴结（11区））                        0/2\n     （4） （气管前腔静脉后淋巴结、高位（2R区））          0/2\n     （5） （气管前腔静脉后淋巴结、低位（4R区））          0/1\n     （6） （下肺韧带淋巴结（9区））                       0/1\n     肺内淋巴结                                            0/1\npTNM分期：pT2bN0",
+        "免疫组化结果": "AE1/AE3(3+)，TTF-1(-)，CD56(-)，ChrA(-)，Syno(-)，P40(-)，Ki-67(+80%)，P53(+90%，呈错义突变型表达)。\n补充免疫组化结果显示：CK7(3+)，CK20(-)，CK18(2+)，CK5/6(2+)，P63(个别细胞+)，NapsinA(-)，INSM1(-，科研抗体)，NUT(-)，BRG1(+)，INI1(+)，Rb-1(-)，GATA3(-)，PD-L1(22C3)(TPS=0)，PD-L1(22C3Neg)(-)。",
+        "科内会诊": "是",
+        "诊断时间": "2024/12/17"
+    },
+    {
+        "病理号": 402391,
+        "病案号": 993216,
+        "姓名": "张天富",
+        "诊断结论": "\n(4) (右肺中下叶)、(5) (右肺肿物) 冰\n右肺中叶大细胞癌，伴大片坏死。肿瘤累及中间段支气管、中叶叶、段支气管，并在中叶肺组织内形成多个播散结节。累及中叶脏层胸膜，未累及下叶肺组织。支气管切缘未见癌。中叶周围肺呈阻塞性肺炎改变，下叶肺呈阻塞性肺气肿改变。\n淋巴结未见转移癌 (0/26)\n\n中间段支气管旁淋巴结 0/3\n\n(1) (隆突下淋巴结) 0/11\n\n(2) (中间段支气管旁淋巴结) 0/1\n\n(3) (上叶支气管旁淋巴结) 0/4\n\n(6) (4R区淋巴结) 0/5\n\n(7) (2R区淋巴结) 0/2",
+        "免疫组化结果": "CD56(2+), CK34 β E12(-), Chromogranin A(个别细胞+), P63(-), Synaptophysin(-), TTF1(-), CK7(2+)",
+        "科内会诊": "否",
+        "诊断时间": "2011/8/4"
+    },
+    {
+        "病理号": 409162,
+        "病案号": 1003306,
+        "姓名": "杨书华",
+        "诊断结论": "(1) (右肺上叶肿物) 冰及冰余、\n肺分化差的非小细胞癌，未见明确鳞状细胞癌及腺癌分化，符合大细胞癌，伴片状坏死。肿瘤累及脏层胸膜。肺切缘未见癌。\n淋巴结未见转移性癌 (0/11)\n\n(2) (隆突下淋巴结) 0/9\n\n(3) (下肺静脉旁淋巴结) 0/1\n\n(5) (2R区淋巴结) 0/1\n(4) (右肺上叶尖)\n肺组织中见伴坏死结节，伴纤维化及钙化，抗酸染色未找到抗酸杆菌。\n(6) (右肺下叶肿物)\n形态符合阻塞性机化性肺炎。",
+        "免疫组化结果": "",
+        "科内会诊": "否",
+        "诊断时间": "2011/11/5"
+    },
+    {
+        "病理号": 413018,
+        "病案号": 1013140,
+        "姓名": "王洪泽",
+        "诊断结论": "(5) (右肺上叶)\n右肺上叶大细胞癌。肿瘤累及脏层胸膜，未累及叶段支气管。肿瘤部分区域伴纤维化及坏死。(4) (支气管切缘) 未见癌。\n淋巴结未见转移性癌 (0/28)\n\n肺外淋巴结 0/5\n\n肺内淋巴结 0/2\n\n(1) (中叶静脉旁淋巴结) 0/1\n\n(2) (肺门淋巴结) 0/2\n\n(4) (4R区淋巴结) 0/3\n\n(6) (隆突下淋巴结) 0/15",
+        "免疫组化结果": "p63(-), TTF1(-), CK14(-), CK18(1+), ki-67(+30%)",
+        "科内会诊": "否",
+        "诊断时间": "2011/12/20"
+    },
+    {
+        "病理号": 414086,
+        "病案号": 1016289,
+        "姓名": "张玉翠",
+        "诊断结论": "(5) (右肺下叶及部分中叶)、(4) (右肺下叶肿物) 冰1及 (8) (部分右肺上叶)\n右肺中叶大细胞癌 (淋巴上皮瘤样癌)。肿瘤未累及叶段支气管，累及脏层胸膜并累及上叶及下叶，中下叶叶间裂发育不全。肿瘤细胞呈巢片状分布，分化较差，伴纤维间质增生、淋巴细胞浸润及出血坏死。支气管切缘未见癌。周围肺未见明确异常。\n淋巴结未见转移癌 (0/13)\n\n下叶肺内淋巴结 0/4\n\n中叶肺内淋巴结 0/3\n\n(1) (食管旁淋巴结) 0/1\n\n(2) (肺门淋巴结) 0/2\n\n(3) (隆突下淋巴结) 0/2\n\n(6) (下肺静脉旁淋巴结) 0/1\n\n(7) (4R 区淋巴结) 0，脂肪组织，其内未见淋巴结结构。",
+        "免疫组化结果": "AE1/AE3(3+), CK34βE12(3+), CK14(1+), TTF-1(-), CK18(2+), EBER(3+), CD56(-), CgA(-), Syn(-), Ki67(+30%)",
+        "科内会诊": "否",
+        "诊断时间": "2011/12/30"
+    },
+    {
+        "病理号": 424252,
+        "病案号": 1035322,
+        "姓名": "冯士科",
+        "诊断结论": "(1) (右肺中叶)\n右肺中叶分化差的癌，结合免疫组化结果，符合大细胞癌，伴神经内分泌分化。肿瘤累及段支气管及脏层胸膜，未累及叶支气管。支气管切缘未见癌。周围肺组织局部肺大泡形成。\n淋巴结未见转移癌 (0/6)\n\n肺外支气管旁淋巴结 0/1，伴纤维化及钙化。\n\n(2) (下肺韧带旁淋巴结) 0/1\n\n(3) (隆突下淋巴结) 0/1\n\n(4) (4R区淋巴结) 0/3",
+        "免疫组化结果": "AE1/AE3(2+), CD56(1+), CK18(2+), Chromogranin A(-), Ki-67(+, 30%), P63(-), Synaptophysin(-), TTF1(-)",
+        "科内会诊": "否",
+        "诊断时间": "2012/5/7"
+    },
+    {
+        "病理号": 427416,
+        "病案号": 1038461,
+        "姓名": "张志瑞",
+        "诊断结论": "(1) (右肺上叶肿物) 冰及冰余、(5) (右肺上叶切除标本)\n右肺上叶大细胞癌，肿瘤最大径约 1.3cm，未累及叶、段支气管及脏层胸膜，支气管切缘未见癌。周围肺组织呈肺淤血改变。\n淋巴结转移性癌 (2/9)\n\n(3) (隆突下淋巴结) 0/2\n\n(4) (肺门淋巴结) 1/2\n\n(6) (2R 区淋巴结) 0/2\n\n(7) (2R 淋巴结+4R 淋巴结) 1/3\n(2) (右前纵隔肿物)\n胸腺囊肿。",
+        "免疫组化结果": "",
+        "科内会诊": "否",
+        "诊断时间": "2012/6/6"
+    },
+    {
+        "病理号": 429903,
+        "病案号": 1046226,
+        "姓名": "栾贻福",
+        "诊断结论": "(1) (右肺下叶肿物) 冰及冰余、(4) (右肺下叶)\n肺分化差的癌，伴坏死。结合形态及免疫组化结果，符合肺大细胞癌 (基底细胞样癌亚型)。肿瘤累及段支气管壁，未累及叶支气管及脏层胸膜。支气管切缘未见癌。周围肺呈淤血性改变，伴支气管囊性扩张。\n淋巴结未见转移癌 (0/10)\n\n(2) (隆突下淋巴结) 0/9\n\n(3) (4R 淋巴结) 0/1",
+        "免疫组化结果": "CK34βE12(少量+), CK7(部分+), TTF1(-), Napsin-A(-), P63(-), CK14(-), Chromogranin A(-), Synaptophysin(-)",
+        "科内会诊": "否",
+        "诊断时间": "2012/7/5"
+    },
+    {
+        "病理号": 430633,
+        "病案号": 1048137,
+        "姓名": "吴淑珍",
+        "诊断结论": "(4) (左肺上叶肿物) 冰、(7) (左肺上叶)\n肺分化差的癌，伴大片坏死。结合形态及免疫组化结果，符合肺大细胞癌。肿瘤累及段支气管，未累及叶支气管及脏层胸膜。支气管切缘未见癌。周围肺呈淤血性改变，局灶胸膜纤维化。\n淋巴结未见转移癌 (0/12)\n\n肺内淋巴结 0/5\n\n肺外淋巴结 0/1\n\n(1) (主动脉窗淋巴结) 0/1\n\n(2) (肺门淋巴结) 0/2\n\n(3) (下叶支气管旁淋巴结) 0/2\n\n(5) (下肺韧带旁淋巴结) 0，少许肺，呈淤血性改变，未见淋巴结结构。\n\n(6) (隆突下淋巴结) 0/1",
+        "免疫组化结果": "AE1/AE3(3+), CK14(-), CK34βE12(-), CK7(3+), Chromogranin A(-), Napsin-A(-), P63(-), Synaptophysin(-), TTF1(少量弱+)",
+        "科内会诊": "否",
+        "诊断时间": "2012/7/15"
+    },
+    {
+        "病理号": 432310,
+        "病案号": 1046200,
+        "姓名": "陈继兰",
+        "诊断结论": "“右肺癌化疗后”\n淋巴结转移性分化差的癌 (4/11)，伴坏死。形态及免疫组化结果提示为大细胞癌 (淋巴上皮瘤样癌亚型)。\n\n(3) (3A区淋巴结 2) 冰 10/1\n\n(4) (3A区淋巴结 3) 冰 20/1\n\n(5) (3A区淋巴结 4) 冰 30/1\n\n(6) (3A区淋巴结 5) 冰 40/1\n\n(7) (3A区淋巴结 6) 冰 50/1\n\n(8) (食管旁淋巴结) 冰 62/2\n\n(1) (下肺静脉旁淋巴结) 1/1\n\n(2) (3A区淋巴结) 0/1\n\n(9) (食管旁淋巴结 2) 1/1\n\n(10) (隆突下淋巴结) 0/1",
+        "免疫组化结果": "P63(1+), CK34βE12(-), Napsin-A(-), TTF1(-), EBER(强+)",
+        "科内会诊": "否",
+        "诊断时间": ""
+    },
+    {
+        "病理号": 434295,
+        "病案号": 1053728,
+        "姓名": "王玉龙",
+        "诊断结论": "(5) (右肺上叶)、(1) (右肺上叶结节) 冰及冰余\n右肺上叶分化差的癌，结合免疫组化结果符合大细胞癌，伴局灶神经内分泌分化。肿瘤未累及叶段支气管和脏层胸膜，支气管切缘未见癌。周围肺局灶纤维化及碳末沉着。\n淋巴结转移性癌 (1/29)\n\n肺内淋巴结 0/3\n\n肺外淋巴结 0/4\n\n(2) (上叶支气管旁淋巴结) 0/1\n\n(3) (肺门淋巴结) 0/1\n\n(4) (2R 区淋巴结) 0/2\n\n(6) (4R 区淋巴结) 1/8\n\n(7) (九区淋巴结) 0/1\n\n(8) (七区淋巴结) 0/9",
+        "免疫组化结果": "CK7(2+), TTF1(2+), Napsin-A(-), CK34βE12(灶+), P63(-), CD56(-), Synaptophysin(1+), Chromogranin A(-), Ki-67(+60%)",
+        "科内会诊": "否",
+        "诊断时间": "2012/8/22"
+    },
+    {
+        "病理号": 434334,
+        "病案号": 1054905,
+        "姓名": "杨丑",
+        "诊断结论": "(1) (右肺上叶)、(2) (右肺上叶肿物) 冰\n右肺上叶分化差的癌，伴片状坏死，结合形态及免疫表型检测结果，首先考虑为大细胞癌伴神经内分泌分化；肿瘤散在累及叶支气管达支气管切缘。脏层胸膜未见累及，支气管周围肺见灶状肺泡腔扩张，间质纤维化及炭末沉积。\n淋巴结未见转移癌 (0/8)，部分组织破碎，计数欠准确\n\n(3) (肺动脉旁淋巴结) 0/4\n\n(4) (肺门淋巴结) 0/2\n\n(5) (4R 淋巴结) 0/2\n\n注明：本例形态学大部分呈神经内分泌癌结构，但免疫组化结果未予以充分证实，且其他分化特征亦不明确。",
+        "免疫组化结果": " CD56(2+), CK34βE12(-), CK7(局灶弱+-), ChroA(-), Ki-67(+40～50%), Napsin-A(-), SynA(-), TTF1(-), p63(-)。",
+        "科内会诊": "否",
+        "诊断时间": "2012/8/22"
+    },
+    {
+        "病理号": 435050,
+        "病案号": 1055935,
+        "姓名": "李献笃",
+        "诊断结论": "(1) (右肺上叶楔形切除标本) 冰 1 及冰 1 余\n右肺上叶大细胞癌，部分伴神经内分泌分化，肿瘤未累及胸膜。肺切缘净。\n(2) (隆突下淋巴结) 冰 2 淋巴结未见转移癌 (0/1)",
+        "免疫组化结果": "CD56(2+), CK34βE12(-), Chromogranin A(-), Napsin-A(-), P63(-), Synaptophysin(-), TTF1(-), CK7(2+)",
+        "科内会诊": "否",
+        "诊断时间": "2012/8/30"
+    },
+    {
+        "病理号": 435578,
+        "病案号": 1057559,
+        "姓名": "丁大昌",
+        "诊断结论": "\n(6) (左肺上叶肿物) 冰、(7) (左肺上叶)\n左肺上叶大细胞癌，部分伴神经内分泌分化。肿瘤累及脏层胸膜，未累及叶、段支气管。支气管切缘未见癌。周围肺呈肺瘀血及肺水肿改变。\n淋巴结未见转移癌 (0/21)\n\n肺外淋巴结 0/3\n\n肺内淋巴结 0/4\n\n(1) 5 区淋巴结 0/3\n\n(2) 上叶支气管旁淋巴结 0/2\n\n(3) 下肺韧带旁淋巴结 0/2\n\n(4) 隆突下淋巴结 0/2\n\n(5) 下肺静脉旁淋巴结 0/5",
+        "免疫组化结果": "AE1/AE3(2+), CK18(3+), TTF1(-), CK10/13(-), P63(-), Synaptophysin(-), Chromogranin A(1+), CD56(-), ki-67(+60%)",
+        "科内会诊": "否",
+        "诊断时间": "2012/9/6"
+    },
+    {
+        "病理号": 436299,
+        "病案号": 1056128,
+        "姓名": "赵祯",
+        "诊断结论": "(1) (右肺上叶肿物) 冰及冰余、(4) (右肺上叶)\n肺分化差的癌，坏死显著，形态及免疫组化结果提示为肺大细胞癌。肿瘤累及脏层胸膜，未累及叶、段支气管。支气管切缘未见癌。周围肺呈淤血性改变。\n淋巴结未见转移癌 (0/15)\n\n肺外淋巴结 0/3\n\n肺内淋巴结 0/2\n\n(2) (上叶支气管旁淋巴结) 0/2\n\n(3) (左主支气管旁淋巴结) 0/4，并见两枚癌结节，边缘见少量淋巴细胞浸润，伴碳末沉积。\n\n(5) (隆突下淋巴结) 0/3\n\n(6) (4R 区淋巴结) 0/1",
+        "免疫组化结果": "AE1/AE3(3+), CK34βE12(部分 2+), CK7(2+), TTF1(-), Napsin-A(-), P63(少量+), Synaptophysin(-), Chromogranin A(-)",
+        "科内会诊": "否",
+        "诊断时间": "2012/9/14"
+    },
+    {
+        "病理号": 439550,
+        "病案号": 1062578,
+        "姓名": "高桂芝",
+        "诊断结论": "“左肺肿瘤射频消融术后3月”\n(1) (左肺下叶肿物) 冰及冰余、(2) (左肺下叶肿物)\n左肺下叶分化差的癌，肿瘤细胞退变明显，伴大片退变坏死物，符合重度治疗后改变，结合形态及免疫组化结果提示为大细胞癌。切缘未见癌。",
+        "免疫组化结果": "E1/AE3(2+), CD34(-), CK18(少许+), CK5&6(-), CK7(-), Desmin(-), P63(-), SMA(-), TTF1(-), Vimentin(-), Ki-67(40%)",
+        "科内会诊": "否",
+        "诊断时间": "2012/10/29"
+    },
+    {
+        "病理号": 464556,
+        "病案号": 1105449,
+        "姓名": "董孝凤",
+        "诊断结论": "(2) (左肺上叶)、(1) (左肺上叶肿物) 冰\n左肺上叶分化差的癌，结合形态及免疫组化结果首先考虑为大细胞癌。建议加染免疫组化进一步除外低分化鳞状细胞癌。肿瘤未明确累及脏层胸膜和叶、段支气管。支气管切缘未见癌。周围肺未见明显异常。\n淋巴结未见转移性癌 (0/23)\n\n肺外淋巴结 0/3\n\n(3) (上叶支气管旁淋巴结) 0/2\n\n(4) (5 区淋巴结) 0/4\n\n(5) (6 区淋巴结) 0/4\n\n(6) (隆突下淋巴结) 0/8\n\n(7) (下叶支气管旁淋巴结) 0/1\n\n(8) (中段食管旁淋巴结) 0/1",
+        "免疫组化结果": "CK7(2+), TTF1(3+), Napsin-A(-), CD56(-), Chromogranin A(-), Synaptophysin(-), LCA(-), Ki-67(+40%)",
+        "科内会诊": "否",
+        "诊断时间": "2013/7/5"
+    },
+    {
+        "病理号": 469318,
+        "病案号": 1111999,
+        "姓名": "陈印图",
+        "诊断结论": "3) (右肺中叶肿物) 冰、(8) (右肺中叶)\n结合形态及免疫组化结果符合大细胞癌，肿瘤累及脏层胸膜，未累及叶、段支气管。支气管切缘未见癌。\n淋巴结未见转移癌 (0/25)\n\n肺门淋巴结 0/2\n\n(1) (下叶肺动脉旁淋巴结) 0/1\n\n(2) (中叶支气管旁淋巴结) 0/4\n\n(4) (下叶静脉旁淋巴结) 0/2\n\n(5) (隆突下淋巴结) 0/6\n\n(6) (2R 区淋巴结) 0/1\n\n(7) (4R 区淋巴结) 0/7",
+        "免疫组化结果": "AE1/AE3(3+), Vimentin(1+), CK7(1+), Napsin-A(-), P40(灶+), P63(1+), CD56(1+), Chromogranin A(-), Synaptophysin(-), TTF1(-), LCA(-), MUM1(-), CD10(-), CD19(-), CD20(-), Ki-67(+40%)",
+        "科内会诊": "否",
+        "诊断时间": "2013/8/15"
+    },
+    {
+        "病理号": 471079,
+        "病案号": 1082770,
+        "姓名": "田堂杰",
+        "诊断结论": "“左肺上叶癌化疗后”\n(7) (左全肺切除标本)\n左肺上叶分化差的癌，主要呈巢片状，局灶有腺样结构，细胞中等大小为主，少部分细胞小，伴明显退变，结合形态及免疫组化结果，考虑为大细胞癌，伴局部腺样分化，可见片状坏死。符合中度治疗后改变。肿瘤累及段支气管及脏层胸膜，未累及上叶叶支气管、左主支气管及下叶肺组织，与下叶肺脏层胸膜局部纤维性粘连。左主支气管切缘未见癌。上、下叶周围肺组织呈肺气肿改变。\n淋巴结未见转移癌 (0/32)\n\n上叶肺外淋巴结 0/2\n\n上叶肺内淋巴结 0/2\n\n下叶肺外淋巴结 0/4\n\n支气管分叉处淋巴结 0/1\n\n(1) (下肺静脉旁淋巴结) 0/1\n\n(2) (隆突下淋巴结) 0/8\n\n(3) (左主支气管旁淋巴结) 0/3\n\n(4) (5 区淋巴结) 0/4\n\n(5) (6 区淋巴结) 0/4\n\n(6) (4 区淋巴结) 0/3",
+        "免疫组化结果": "AE1/AE3(3+), CK18(2+), CK34βE12(1+), CK5&6(灶+), CK7(3+), CD56(局灶+), Chromogranin A(-), Synaptophysin(-), TTF1(-), P63(-)",
+        "科内会诊": "否",
+        "诊断时间": "2013/8/30"
+    },
+    {
+        "病理号": 472053,
+        "病案号": 1120205,
+        "姓名": "邢三三",
+        "诊断结论": "(6) (左肺下叶肿物) 冰及冰余、(7) (左肺下叶)\n左肺下叶大细胞癌，符合淋巴上皮样癌，伴大量脉管癌栓。肿瘤累及脏层胸膜，支气管切缘可见癌栓。\n淋巴结可见转移癌 (10/10)\n\n肺内淋巴结 1/1\n\n(1) (下肺静脉旁淋巴结) 1/1\n\n(2) (下叶支气管旁淋巴结) 3/3\n\n(3) (11 组淋巴结) 1/1\n\n(4) (12 组淋巴结) 2/2\n\n(5) (前纵隔淋巴结) 2/2",
+        "免疫组化结果": "CK34βE12(3+), CK7(3+), Napsin-A(2+), P63(2+), TTF1(3+)",
+        "科内会诊": "否",
+        "诊断时间": "2013/9/9"
+    },
+    {
+        "病理号": 472704,
+        "病案号": 1115083,
+        "姓名": "孙秀水",
+        "诊断结论": "(5) (右肺上叶肿物及肺大泡1)、(7) (肺大泡2)\n右肺上叶分化差的癌，结合免疫组化结果符合大细胞癌，伴坏死。肿瘤未累及脏层胸膜，肺切缘未见癌，周围肺可见肺大疱。\n淋巴结未见转移癌 (0/8)\n\n(1) (肺门淋巴结1) 0，纤维脂肪组织。\n\n(2) (4区淋巴结1) 0/2\n\n(3) (2区淋巴结) 0/4\n\n(4) (4区淋巴结2) 冰1: 0/1\n\n(6) (肺门淋巴结2) 冰2: 0/1",
+        "免疫组化结果": "AE1/AE3(3+), CK18(3+), CK5&6(-), P40(-), P63(-), Napsin-A(-), TTF1(-), CD56(1+), Chromogranin A(-), Synaptophysin(-), Vimentin(-), Ki-67(+40%)",
+        "科内会诊": "否",
+        "诊断时间": "2013/9/17"
+    },
+    {
+        "病理号": 478584,
+        "病案号": 1130181,
+        "姓名": "肖建",
+        "诊断结论": "(1) (左肺下叶结节) 冰及冰余、(4) (左肺下叶楔形切除标本)\n肺分化差的癌，结合免疫组化结果符合大细胞癌，伴大量淋巴、浆细胞浸润，可见坏死。肿瘤累及胸膜。肺切缘未见癌。周围肺未见明显异常。\n(3) (8区淋巴结) 未见转移癌 (0/2)\n免疫组化结果显示: CK7(3+), TTF-1(-), Napsin-A(-), P63(-), CK5/6(-)。\npTNM 分期：pT2aN0\n(2) (左肺上叶肺大泡)\n符合肺大泡。",
+        "免疫组化结果": "CK7(3+), TTF-1(-), Napsin-A(-), P63(-), CK5/6(-)",
+        "科内会诊": "否",
+        "诊断时间": "2013/11/8"
+    },
+    {
+        "病理号": 488564,
+        "病案号": 1144102,
+        "姓名": "夏春龙",
+        "诊断结论": "(2) (左肺上叶)\n左肺上叶分化差的非小细胞癌，伴大片坏死，局灶见角化珠及腺样结构，免疫组化未提示鳞状分化或腺样分化的进一步证据，结合免疫组化，考虑为大细胞癌，伴神经内分泌分化。累及叶、段支气管及脏层胸膜，并与少量壁层胸膜粘连。可见肺静脉癌栓及侵犯神经。支气管切缘未见癌。周围肺未见明显异常。\n淋巴结未见转移癌 (0/9)\n\n肺外淋巴结 0/2\n\n肺内淋巴结 0/2\n\n(1) (11 区淋巴结) 0/5",
+        "免疫组化结果": "ALK-D5F3(-), ALK-Neg(-), CD56(-), CK7(-), Chromogranin A(-), HER2(-), Ki-67(80%+), Napsin-A(-), P40(-), P63(-), Synaptophysin(1+), TTF1(-), c-MET(1+), CK5&6(-), CK34βE12(-)",
+        "科内会诊": "否",
+        "诊断时间": "2014/1/25"
+    },
+    {
+        "病理号": 492125,
+        "病案号": 1150312,
+        "姓名": "吴宝林",
+        "诊断结论": "(9) (左肺上叶)、(1) (左肺上叶结节) 冰1\n左肺上叶分化差的癌，结合免疫组化结果及形态，符合大细胞癌，局部伴神经内分泌分化。肿瘤最大直径 1.3cm，未累及叶、段支气管及脏层胸膜。支气管切缘未见癌。周围肺未见明显病变。\n淋巴结未见转移癌 (0/17)\n\n肺外支气管旁淋巴结 0/5\n\n肺内支气管旁淋巴结 0/1\n\n(2) (5 区淋巴结) 0/2\n\n(3) (左肺下叶结节) 冰 20/1\n\n(4) (左肺下叶结节) 0/1\n\n(5) (肺动脉旁淋巴结) 0/3\n\n(6) (下肺韧带旁淋巴结) 0/1\n\n(7) (下肺静脉旁淋巴结) 0/1\n\n(8) (隆突下淋巴结) 0/2",
+        "免疫组化结果": "AE1/AE3(2+), CD56(1+), CK18(3+), CgA(-), Ki-67(+, >85%), P40(-), P63(-), Syn(-), TTF1(-)",
+        "科内会诊": "否",
+        "诊断时间": "2014/3/4"
+    },
+    {
+        "病理号": 495520,
+        "病案号": 1155281,
+        "姓名": "徐远萍",
+        "诊断结论": "(2) (右肺上叶肿物) 冰、(3) (右肺上叶)\n右肺上叶分化差的癌，结合形态及免疫组化结果首先考虑为大细胞癌，未见明确脉管癌栓及神经侵犯。肿瘤未累及叶段支气管及脏层胸膜，支气管切缘未见癌，周围肺组织呈轻度肺气肿改变。\n淋巴结未见转移癌 (0/14)\n\n肺外淋巴结 0/1\n\n肺内淋巴结 0/3\n\n(1) (隆突下淋巴结) 0/4\n\n(4) (4R 淋巴结) 0/4\n\n(5) (11 区淋巴结) 0/2",
+        "免疫组化结果": "CK18(3+), CK7(3+), CD56(-), Chromogranin A(-), Synaptophysin(-), P40(-), P63(-), TTF1(-), Ki-67(80%)",
+        "科内会诊": "否",
+        "诊断时间": "2014/3/28"
+    },
+    {
+        "病理号": 502067,
+        "病案号": 1165653,
+        "姓名": "张树平",
+        "诊断结论": "(1) (右肺上叶结节) 冰1、(3) (右肺上叶)\n右肺上叶分化差的癌，结合形态及免疫组化结果符合大细胞癌，部分伴神经内分泌分化。肿瘤未累及叶、段支气管及脏层胸膜。支气管切缘未见癌。周围组织未见明显异常。\n(2) (右肺下叶结节) 冰2及冰2余\n肺组织内见碳末沉着及淋巴组织增生。\n淋巴结未见转移癌 (0/23)\n\n肺内淋巴结 0/8\n\n肺外淋巴结 0/2\n\n(4) (2R+4R淋巴结) 0/6\n\n(5) (7区淋巴结) 0/7",
+        "免疫组化结果": "ALK-D5F3(-), ALK-Neg(-), CD56(1+), CK18(3+), CK34 尾 E12(1+), CK7(2+), Chromogranin A(-), Napsin-A(-), P63(-), Synaptophysin(-), TTF1(-)",
+        "科内会诊": "否",
+        "诊断时间": "2014/5/14"
+    },
+    {
+        "病理号": 507616,
+        "病案号": 1174051,
+        "姓名": "钱徳伟",
+        "诊断结论": "(1) (右肺上叶肿物)冰 1、(2) (右肺上叶楔形切除标本)\n右肺上叶分化差的癌，结合形态、免疫组化考虑大细胞癌。肿瘤累及脏层胸膜。肺切缘未见癌。周围肺呈肺气肿改变。\n(3) (肺膜淋巴结)\n淋巴结未见转移癌 (0/3)",
+        "免疫组化结果": "CK34 β E12(2+), CK7(3+), Napsin-A(-), P63(-), TTF1(-)",
+        "科内会诊": "否",
+        "诊断时间": "2014/6/19"
+    },
+    {
+        "病理号": 507737,
+        "病案号": 1167574,
+        "姓名": "张树昌",
+        "诊断结论": "(4) (右肺中叶)、(2) (右肺中叶肿物) 冰\n右肺中叶分化差的癌，结合免疫组化提示为大细胞癌，伴大片坏死。肿瘤累及段支气管及脏层胸膜，未累及叶支气管，周围肺呈肺气肿改变，伴局灶间质纤维化。支气管切缘未见癌。\n淋巴结转移性癌 (5/9)\n\n肺内淋巴结 1/2\n\n肺外淋巴结 0/1\n\n(1) (右肺中叶支气管旁淋巴结) 1/1\n\n(3) (4R淋巴结) 2/3\n\n(5) (2R 淋巴结) 1/1\n\n(6) (隆突下淋巴结) 0/1",
+        "免疫组化结果": "CD56(-), CK34 β E12(-), CK7(2+), CK18(3+), Chromogranin A(-), Napsin-A(-), P63(-), Synaptophysin(-), TTF1(-), Ki-67(40%)",
+        "科内会诊": "否",
+        "诊断时间": "2014/7/2"
+    },
+    {
+        "病理号": 510150,
+        "病案号": 1175989,
+        "姓名": "刘元荣",
+        "诊断结论": "(2) (右肺上叶肿物) 冰及冰余、(7) (右肺上叶)\n右肺上叶非小细胞癌，多灶，最大者大小 4×3×2.2cm，分化差，免疫组化未提示鳞状细胞癌或腺癌分化，符合大细胞癌。未累及脏层胸膜，可见脉管癌栓。段及亚段支气管粘膜可见高中分化鳞状细胞癌，侵犯粘膜层-外膜层，肺组织见多个中分化鳞状细胞癌结节，直径 0.2cm-1.0cm，考虑为肺内播散结节。另见周围肺组织局部纤维化，伴淋巴细胞浸润。支气管切缘未见癌。\n淋巴结未见转移性癌 (0/15)\n\n肺内淋巴结 0/2\n\n肺外淋巴结 0/3\n\n(1) (肺动脉旁淋巴结) 0/1\n\n(3) (9 区淋巴结) 0/1\n\n(4) (7 区淋巴结) 0/2\n\n(5) (4R区淋巴结) 0/1\n\n(6) (2R区淋巴结) 0/5\npTNM 分期：pT3N0",
+        "免疫组化结果": "AE1/AE3(2+), CD56(1+), Chromogranin A(-), Ki-67(40%+), Synaptophysin(-), TTF1(-), ALK-D5F3(-), ALK-Neg(-), HER2(-), c-MET(-), CK5&6(-), Napsin-A(-), P40(-), P63(-)",
+        "科内会诊": "否",
+        "诊断时间": "2014/7/9"
+    },
+    {
+        "病理号": 516147,
+        "病案号": 1184455,
+        "姓名": "张中建",
+        "诊断结论": "(5) (右肺中上叶及部分下叶)、(6) (肿瘤组织) 冰 (参见病理号 516147)\n肺分化差的癌，大小4.5×4×4cm，伴灶片状坏死，形态学显示部分肿瘤具有神经内分泌癌的特征，但免疫组化未予以证实，结合现有免疫组化结果考虑为大细胞癌。肿瘤主要位于中叶肺内，侵犯下叶肺组织，并跨叶间裂侵犯上叶肺组织，邻近中叶段支气管，未累及中叶叶支气管及上叶叶、段支气管，未见明确脉管癌栓及神经侵犯。上、中叶周围肺呈慢性炎症。下叶肺切缘、上叶及中叶支气管切缘均未见癌。\n淋巴结未见转移癌 (0/35)。\n\n上叶肺外淋巴结 0/10\n\n上叶肺内淋巴结 0/2\n\n中叶肺外淋巴结 0/3\n\n(1) (隆突下淋巴结) 0/6\n\n(2) (中间段支气管旁淋巴结) 0/1\n\n(3) (肺门淋巴结) 0/1\n\n(4) (中叶支气管旁淋巴结) 0/3\n\n(7) (下肺静脉旁淋巴结) 0/3\n\n(8) (4R 淋巴结) 0/2\n\n(9) (2R 淋巴结) 0/4",
+        "免疫组化结果": "CD56(灶+), Syn(-), ChrA(-), TTF-1(-), ALK-D5F3(-), ALK-Neg(-), HER2(2+), c-MET(-), Ki-67(90%+)",
+        "科内会诊": "否",
+        "诊断时间": "2014/8/15"
+    },
+    {
+        "病理号": 529020,
+        "病案号": 1201020,
+        "姓名": "杨顺清",
+        "诊断结论": "(5) (左肺上叶肿物) 冰1、(11) (左肺上叶肿物2) 冰2、(12) (左肺上叶)\n肺大细胞癌，少部分呈梭形细胞癌形态，考虑有肉瘤样癌成分。伴局灶退变坏死及间质粘液样变。肿瘤累及脏层胸膜，未累及叶、段支气管，支气管切缘未见癌。周围肺未见明显病变。\n(10) (纵隔胸膜)\n纤维脂肪组织，伴灶状炎细胞浸润，未见癌累及。\n淋巴结未见转移性癌 (0/21)\n\n肺内淋巴结 0/4\n\n(1) (下肺韧带旁淋巴结) 0/4\n\n(2) (肺门淋巴结) 0/1\n\n(3) (上肺静脉旁淋巴结) 0，少许纤维组织\n\n(4) (下叶支气管旁淋巴结) 0/2\n\n(6) (肺动脉干旁淋巴结) 0/2\n\n(7) (左主支气管旁淋巴结) 0/2\n\n(8) (隆突下淋巴结) 0/3\n\n(9) (4 区淋巴结) 0/3",
+        "免疫组化结果": "ALK-D5F3(-), ALK-Neg(-), HER2(-), c-MET(2+), CK7(灶1+), CK20(-), CDX2(-), TTF1(-), NapsinA(-), AE1/AE3(3+), Syn(-), ChroA(-), CD56(-), S-100(-), SMA(灶1+), Desmin(-), MyoD1(-), CK18(3+), EMA(灶1+), HMB-45(-), CEA(-), CK5/6(-), P63(-), Vimentin(3+), GFAP(-), LCA(-), Ki-67(+30%)",
+        "科内会诊": "否",
+        "诊断时间": "2014/11/14"
+    },
+    {
+        "病理号": 529710,
+        "病案号": 1202828,
+        "姓名": "马崇民",
+        "诊断结论": "(8) (受损膈肌组织) 和 (9) (左肺下叶)\n肺分化差的非小细胞癌，结合免疫组化，符合大细胞癌，可见脉管癌栓，未见神经侵犯。肿瘤大小 7.5×5×6cm。侵透脏层胸膜并累及膈肌，未累及叶、段支气管。周围肺呈肺气肿改变。支气管切缘未见癌。\n淋巴结转移性癌 (1/34)\n\n肺外淋巴结 0/5\n\n肺内淋巴结 1/5\n\n(1) (下肺韧带旁淋巴结 (9区)) 0/2\n\n(2) (下段食管旁淋巴结 (8区)) 0/2\n\n(3) (肺门淋巴结 (10区)) 0/2\n\n(4) (叶间淋巴结 (11区)) 0/5\n\n(6) (隆突下淋巴结 (7区)) 0/9\n\n(7) (主动脉窗淋巴结 (5区)) 0/4",
+        "免疫组化结果": "ALK-D5F3(-), ALK-Neg(-), HER2(1+), c-MET(1+), CK5&6(-), Napsin-A(-), P40(-), P63(-), TTF1(-)",
+        "科内会诊": "否",
+        "诊断时间": "2014/11/16"
+    },
+    {
+        "病理号": 530400,
+        "病案号": 1202686,
+        "姓名": "郭存山",
+        "诊断结论": "(2) (右肺上叶肿物 2)、(6) (右肺上叶)、(1) (右肺上叶肿物 1) 冰及冰余(参见 530400)\n肺分化差的癌，伴灶状坏死，免疫组化及特殊染色结果均未显示明确腺或鳞的分化，考虑为大细胞癌。肿瘤未累及叶、段支气管及脏层胸膜，支气管切缘未见癌。周围肺伴灶状炭末沉积。\n淋巴结未见转移性癌 (0/12)\n\n肺外淋巴结 0/2\n\n(3) (下肺静脉旁淋巴结 (8区)) 0/1\n\n(4) (隆突下淋巴结 (7区)) 0/2\n\n(5) (2R+4R 区淋巴结) 0/7",
+        "免疫组化结果": "免疫组化结果显示: AE1/AE3(3+), CK7(3+), P40(-); 两个蜡块: CK5&6(-), P63(-), TTF1(-); ALK-D5F3(-), ALK-Neg(-), HER2(2+), c-MET(2+)。\n特殊染色: 粘卡(-)",
+        "科内会诊": "否",
+        "诊断时间": "2014/11/21"
+    },
+    {
+        "病理号": 530402,
+        "病案号": 1202438,
+        "姓名": "萨仁格日勒",
+        "诊断结论": "(8) (右肺中上叶)、(9) (右肺上叶结节) 冰\n右肺上叶分化差的癌，结合免疫组化结果符合大细胞癌，伴大量坏死，肿瘤累及中、上叶叶段支气管、叶间裂及中、上叶肺组织，未累及脏层胸膜，中间段支气管及支气管切缘未见癌。\n淋巴结未见转移性癌 (0/41)\n\n(1) (肺门淋巴结) 0/5\n\n(2) (肺动脉旁淋巴结) 0/3\n\n(3) (上叶支气管旁淋巴结) 0/1\n\n(4) (2R 淋巴结) 0/10\n\n(5) (4R 淋巴结) 0/2\n\n(6) (下肺静脉旁淋巴结) 0/2\n\n(7) (隆突下淋巴结) 0/10\n\n上叶肺外淋巴结 0/4\n\n上叶肺内淋巴结 0/4",
+        "免疫组化结果": "AE1/AE3(3+), CK18(3+), P63(1+), CK5&6(-), P40(1+), CgA(-), Syn(-), Napsin-A(-), TTF1(-), Ki-67(70%+)",
+        "科内会诊": "否",
+        "诊断时间": "2014/11/18"
+    },
+    {
+        "病理号": 532118,
+        "病案号": 1205597,
+        "姓名": "王作峰",
+        "诊断结论": "(7) (左肺上叶)、(9) (左肺上叶肿物) 冰及冰余 (结合病理：532118)\n肺分化差的非小细胞癌，结合免疫组化，符合大细胞癌，未见脉管癌栓及神经侵犯。肿瘤侵犯脏、壁层胸膜，未累及叶、段支气管。支气管切缘未见癌。周围肺呈肺气肿改变。\n淋巴结未见转移癌 (0/11)\n\n肺外淋巴结 0/2\n\n肺内淋巴结 0/1\n\n(1) (5 区淋巴结) 0/1\n\n(2) (下肺静脉旁淋巴结) 0/1\n\n(3) (隆突下淋巴结) 0/1\n\n(4) (肺动脉旁淋巴结) 0/1\n\n(5) (肺门淋巴结) 0/3\n\n(6) (肺动脉窗淋巴结) 0/1\n\n(8) (上叶支气管旁淋巴结 (11区)) 0/1",
+        "免疫组化结果": "ALK-D5F3(-), ALK-Neg(-), HER2(2+ (以胞浆染色为主) ), c-MET(1+), CK5&6(-), Napsin-A(-), P40(-), P63(-), TTF1(-)",
+        "科内会诊": "否",
+        "诊断时间": "2014/11/27"
+    },
+    {
+        "病理号": 533999,
+        "病案号": 1204824,
+        "姓名": "杜少忠",
+        "诊断结论": "(3) (右肺上叶)\n肺分化差的非小细胞癌，伴大片坏死，结合形态及免疫组化结果符合大细胞癌。肿瘤大小 6×3.7×3cm。肿瘤累及脏层胸膜，未累及叶、段支气管，可见脉管癌栓，未见神经侵犯。周围肺局灶淋巴细胞浸润，局部脏层胸膜纤维组织增生伴玻璃样变及钙化。支气管切缘未见癌。\n淋巴结转移性癌 (3/12)\n\n肺内淋巴结 0/1\n\n肺外淋巴结 1/2\n\n(1) (第10区淋巴结) 1/2\n\n(2) (第11区淋巴结) 1/5\n\n(4) (4R 淋巴结) 0/2",
+        "免疫组化结果": "CK5&6(-), Napsin-A(-), P40(-), P63(-), TTF1(-)",
+        "科内会诊": "否",
+        "诊断时间": "2014/12/9"
+    },
+    {
+        "病理号": 534352,
+        "病案号": 1206045,
+        "姓名": "高森",
+        "诊断结论": "(5) (右肺上叶) 及 (6) (右肺上叶肿物) 冰及冰余 (参见 534352)\n肺分化差的癌，呈实性巢片状分布，伴大片坏死，免疫组化结果未提示明确分化方向，细胞核仁突变，部分胞浆透明，考虑为大细胞癌。肿瘤大小4.5×4×3cm。累及脏层胸膜，未累及叶段支气管，支气管切缘未见癌。周围肺局部实变伴纤维组织增生。\n(4) (右肺下叶肺大泡)\n形态符合肺大泡。\n淋巴结未见转移性癌 (0/17)\n\n肺外淋巴结 0/2\n\n肺内淋巴结 0/2 伴纤维化\n\n(1) (隆突下淋巴结 (7区)) 0/3\n\n(2) (4R 区淋巴结) 0/8\n\n(3) (上叶支气管旁淋巴结 (11区)) 0/2",
+        "免疫组化结果": "ALK-D5F3(-), ALK-Neg(-), HER2(-), c-MET(1+), CK7(1+), CK8(3+), CD56(-), P40(-), P63(-), TTF1(-), CK5&6(-), CgA(-), Syn(-)",
+        "科内会诊": "否",
+        "诊断时间": "2014/12/12"
+    },
+    {
+        "病理号": 536907,
+        "病案号": 1202147,
+        "姓名": "罗国和",
+        "诊断结论": "(1) (左肺上叶结节) 冰、(3) (左肺上叶楔形标本)、(4) (左肺上叶)\n分化差的癌，伴坏死，结合免疫组化结果考虑为大细胞癌。肿瘤邻近脏层胸膜，未累及叶段支气管。周围肺局灶呈肺大泡。支气管切缘未见癌。\n淋巴结未见转移性癌 (0/15)\n\n肺外淋巴结 0/4\n\n肺内淋巴结 0/2\n\n(2) (5 区淋巴结) 0/2\n\n(5) (8 区淋巴结) 0/4\n\n(6) (7 区淋巴结) 0/3",
+        "免疫组化结果": "AE1/AE3(2+), CK18(3+), TTF1(-), Napsin-A(灶+), P40(-), P63(-), CK5&6(-), CD56(1+), Syn(-), CgA(-), Ki-67(+60%)",
+        "科内会诊": "否",
+        "诊断时间": "2014/12/24"
+    },
+    {
+        "病理号": 537048,
+        "病案号": 1211594,
+        "姓名": "陈秋艳",
+        "诊断结论": "\"左肾癌术后\"\n(1) (左肺上叶结节 1) 冰及冰余\n肺内转移性癌，结合病史，符合透明细胞性肾细胞癌肺转移；邻近脏层胸膜，肺切缘未见癌。周围肺终末细支气管旁较多慢性炎细胞浸润。\n免疫组化: AE1/AE3(1+), Vimentin(3+), PAX-8(1+), CD10(3+), HMB45(-), S100(±), CD34(-), RCC(2+), TTF-1(-), P63(-), CK5/6(-), NapsinA(-)。\n(3) (左肺下叶结节) 冰及冰余、(11) (左肺下叶)\n低分化癌，结合目前免疫表型提示为大细胞癌，需加做免疫组化进一步鉴别。肿瘤未累及叶、段支气管及脏层胸膜。支气管切缘未见癌。周围肺局部肺实变。\n免疫组化: AE1/AE3(1+), CD56(1+), CK18(3+), CgA(-), PSA(-), PAX8(-), Syn(-), TTF1(-), Vim(-), CK20(-), NapsinA(-), Ki-67(+90%)；建议补充 p63、CK5/6 及 AB/PAS 染色。\n淋巴结未见转移癌 (0/15)\n\n肺内淋巴结 0/3\n\n(4) (下肺静脉旁淋巴结) 纤维脂肪组织\n\n(5) (隆突下淋巴结) 0/2\n\n(6) (肺门淋巴结) 0/4\n\n(7) (5、6 区淋巴结) 0/2\n\n(8) (3A 区淋巴结) 0/1\n\n(9) (11A 区淋巴结) 0/1\n\n(10) (12A 区淋巴结) 0/2\n(2) (左肺上叶结节 2) 冰\n形态符合局限性肺气肿，伴肺泡上皮增生及散灶淋巴细胞浸润。",
+        "免疫组化结果": "AE1/AE3(1+), CD56(1+), CK18(3+), CgA(-), PSA(-), PAX8(-), Syn(-), TTF1(-), Vim(-), CK20(-), NapsinA(-), Ki-67(+90%)；建议补充 p63、CK5/6 及 AB/PAS 染色 ",
+        "科内会诊": "否",
+        "诊断时间": "2014/12/30"
+    },
+    {
+        "病理号": 542748,
+        "病案号": 1217524,
+        "姓名": "高明贵",
+        "诊断结论": "(4) (右肺上叶结节) 冰及冰余 (病理号 542748)、(5) (右肺上叶)\n右肺上叶分化差的癌，结合免疫组化及形态符合大细胞癌，未见明确脉管癌栓。肿瘤侵透脏层胸膜累及壁层胸膜，未累及叶段支气管。周围肺局灶肺气肿改变。支气管切缘未见癌。\n淋巴结未见转移癌 (0/24)\n\n肺外淋巴结 0/3\n\n(1) (11 区淋巴结) 0/1\n\n(2) (12 组淋巴结) 0/2\n\n(3) (10 区淋巴结) 0/2\n\n(6) (2R 区淋巴结) 0/2\n\n(7) (4R 区淋巴结) 0/7\n\n(8) (第9组淋巴结) 0，纤维脂肪组织\n\n(9) (第8组淋巴结) 0/1\n\n(10) (7 区淋巴结) 0/6",
+        "免疫组化结果": "AE1/AE3(3+), CK5&6(-), Napsin-A(-), P40(-), P63(-), TTF1(-), HER2(-), c-MET(2+), ALK-D5F3(-), ALK-Neg(-), EGFR-19DEL(-), EGFR-L858R(-), BRAF-V600E(-)",
+        "科内会诊": "否",
+        "诊断时间": "2015/1/29"
+    },
+    {
+        "病理号": 542814,
+        "病案号": 1217069,
+        "姓名": "王福全",
+        "诊断结论": "(5) (左肺上叶楔形切除标本)、(9) (左肺上叶)、(1) (左肺上叶结节 1) 冰 (病理号 542811)、(3) (左肺上叶结节 3) 冰 (病理号 542814)\n左肺上叶分化差的癌，免疫组化未提示分化特征，符合大细胞癌，局灶呈腺样结构，可见大量脉管癌栓。肿瘤最大径 3.8cm，累及脏层胸膜，未累及叶段支气管，支气管切缘未见癌。周围肺组织局部间质纤维化。周围及 (2) (左肺上叶结节 2) 冰 (病理号 542812)、(4) (左肺上叶结节 4) 冰 (病理号 542815) 见纤维化、坏死及钙化。\n淋巴结转移性癌 (11/29)。\n\n肺内淋巴结 6/8\n\n肺外淋巴结 0/1\n\n(6) (下肺静脉旁淋巴结 (8区)) 1/6\n\n(7) (隆突下淋巴结 (7区)) 1/9\n\n(8) (舌叶支气管旁淋巴结) 1/1\n\n(10) (5区淋巴结) 1/1\n\n(11) (6区淋巴结) 1/1\n\n(12) (下肺韧带旁淋巴结 (9区)) 0/2",
+        "免疫组化结果": "CK5&6(-), P40(-), P63(-), TTF1(-), ALK-D5F3(-), ALK-Neg(-), HER2(1+), c-MET(3+), EGFR-19DEL(-), EGFR-L858R(-), BRAF-V600E(-)",
+        "科内会诊": "否",
+        "诊断时间": "2015/2/1"
+    },
+    {
+        "病理号": 545247,
+        "病案号": 1218833,
+        "姓名": "侯兴忠",
+        "诊断结论": "(6) (右肺中叶及下叶)\n肺分化差的癌，伴坏死，结合免疫组化染色结果，符合大细胞癌(基底细胞样癌)。肿瘤主体位于中间段支气管腔内，大小 2.5×2.5×1.0cm，侵犯中间段支气管壁全层，堵塞中间段支气管，并累及中下叶支气管分叉、中叶叶、段支气管，小灶区累及中叶肺组织；未累及下叶叶段支气管及下叶肺，未累及中下叶间裂及中下叶脏层胸膜。\n合并中下叶周围肺阻塞性肺炎。\n中间段支气管切缘均未见癌。\n淋巴结未见转移癌 (0/38)\n\n肺门淋巴结 0/2\n\n中叶肺内淋巴结 0/9\n\n中叶肺外淋巴结 0/2\n\n下叶肺内淋巴结 0/4\n\n下叶肺外淋巴结 0/1\n\n(1) (下肺动脉旁淋巴结) 0/1\n\n(2) (下肺韧带旁淋巴结) 0/1\n\n(3) (下肺静脉旁淋巴结) 0/3\n\n(4) (隆突下淋巴结) 0/7\n\n(5) (中叶静脉旁淋巴结) 0 纤维血管脂肪组织，未见癌，未见淋巴结结构。\n\n(7) (4R区淋巴结) 0/6\n\n(8) (2R区淋巴结) 0/2",
+        "免疫组化结果": "AE1/AE3(2+), CK7(3+), CK18(2+), CK34 β E12(-), P63(灶1+), S-100(-), CD56(灶 1+), ChrA(-), Syno(-), LCA(-), TTF1(灶 1+), Ki-67(+70%)",
+        "科内会诊": "否",
+        "诊断时间": "2015/2/14"
+    },
+    {
+        "病理号": 608662,
+        "病案号": 1293722,
+        "姓名": "张有福",
+        "诊断结论": "（10）（左全肺）（6）（左肺上叶肿物）冰及冰余\n左肺上叶分化差的癌，伴坏死，免疫组化结果未提示明确分化方向，结合形态考虑肿瘤大小5.5×3.5×3cm，累及脏层胸膜，未累及上叶叶、段支气管及下叶叶、段支气管。主支气管切缘未见癌，上、下叶周围肺未见明显异常。\n淋巴结未见转移性癌（0/38）\n（1）（4R区淋巴结）0/4\n（2）（4R区淋巴结2）0/4\n支气管分叉淋巴结0/1\n下叶肺外淋巴结0/4\n下叶肺内淋巴结0/2\n上叶肺外淋巴结0/2\n上叶肺内淋巴结0/2\n（9）（9区淋巴结）0/1\n（2）（11区淋巴结）0/3\n（5）（10组淋巴结）0/1\n（7）（5区淋巴结）0/1\n（8）（6区淋巴结）0/4\n（9）（隆突下淋巴结（7区）0/10",
+        "免疫组化结果": "AE1/AE3(3+), CD56(3+), CK18(3+), CK5&6(-), P40(-，已重复), P63(-，已重复), CgA(-), Syn(-), Napsin-A(-), TTF1(-), Ki-67(70%+)",
+        "科内会诊": "否",
+        "诊断时间": "2016/1/28"
+    },
+    {
+        "病理号": 618901,
+        "病案号": 1302425,
+        "姓名": "冯金考",
+        "诊断结论": "(3) (左全肺)\n左肺上叶分化差的癌，可见脉管癌栓，伴散在多灶性坏死，免疫组化染色结果不支持腺样及鳞状分化，散在区域可见神经内分泌标记物弱表达，形态可符合大细胞癌，伴有神经内分泌标记物弱表达，小灶区域可见少许癌巨细胞。肿瘤位于肺门根部上叶肺内，大小 9.2×9.0×7.0cm。侵犯上叶脏层胸膜，并与心包及纵隔胸膜紧密粘连，未累及心包、纵隔胸膜及少许胸腺组织；未累及上叶叶、段支气管及上下叶支气管分叉及左主支气管；未累及肺门血管；未累及下叶叶段支气管及下叶肺。上叶癌旁肺组织呈阻塞性肺炎改变，远端肺组织呈肺瘀血改变。左主支气管切缘未见癌。\n淋巴结未见转移癌 (0/22)\n\n上下叶支气管分叉处淋巴结 0/1\n\n上叶肺内淋巴结 0/9\n\n上叶肺外淋巴结 0/2\n\n下叶肺外淋巴结 0/3\n\n(1) (隆突下淋巴结) 0/1\n\n(2) (4L 区淋巴结) 0/6",
+        "免疫组化结果": "AE1/AE3(2+), CK7(2+), CK18(3+), CD56(1+), ChrA(1+), Syno(-), CK34 β E12(-), CK5/6(-), P40(-), P63(-), TTF1(-), Napsin A(-), Ki-67(+70%)",
+        "科内会诊": "否",
+        "诊断时间": "2016/3/26"
+    },
+    {
+        "病理号": 644924,
+        "病案号": 1328391,
+        "姓名": "张国柱",
+        "诊断结论": "(8) (右肺上叶)\n肺恶性肿瘤，分化较差，结合免疫组化结果首先提示大细胞癌。肿瘤大小 7.5×5.8×3.8cm，可见脉管癌栓及神经侵犯。肿瘤侵透脏层胸膜，累及壁层胸膜及周围横纹肌组织，临近但未累及肋骨，未累及叶、段支气管。支气管切缘未见肿瘤。周围肺呈肺水肿改变。\n淋巴结未见转移癌 (0/31)\n\n肺外淋巴结 0/7\n\n肺内淋巴结 0/4\n\n(1) (肺门淋巴结) 0/2\n\n(2) (11 区淋巴结) 0/2\n\n(3) (10 区淋巴结) 0/2\n\n(4) (12 区淋巴结) 0/5\n\n(5) (9 区淋巴结) 0/1\n\n(6) (7 区淋巴结) 0/4\n\n(7) (4R+2R 淋巴结) 0/4\npTNM 分期：pT3N0 (请结合临床)\n",
+        "免疫组化结果": "AE1/AE3(1+), CK18(1+), EMA(2+), CK7(灶+), TTF1(-), LCA(-), CD20(-), PAX5(-), CD3(-), CD5(-), CD38(-), CD138(-), SYN(-), CgA(-), CD56(-), CD99(1+), S100(-), Vim(-), CD79a(-), CD19(-), BCL2(3+), CD34(-), Desmin(-), P63(-), P40(-), CK5/6(-), Ki-67(60%+) 。\n注：此例形态及免疫组化染色结果均有不典型性，主要鉴别诊断包括 PNET（原始神经外胚层肿瘤）及滑膜肉瘤。建议结合临床整体情况必要时行 EWSR1 及 SS18 基因检测进一步明确。本例经病理科早读会讨论",
+        "科内会诊": "是",
+        "诊断时间": "2016/7/29"
+    },
+    {
+        "病理号": 646165,
+        "病案号": 1331567,
+        "姓名": "石雨峰",
+        "诊断结论": "(1) (右肺上叶)、(3) (右肺上叶肿物) 冰及冰余 (参见病理: 646165)\n肺分化差的癌，伴大片坏死，肿瘤呈实性巢片状排列，细胞核大，核仁突出，胞浆丰富，形态、免疫组化和特殊染色结果未提示明确鳞状或腺样分化特征，考虑为肺大细胞癌。肿瘤大小 9.5×10.5×6cm。累及叶段支气管，未累及脏层胸膜，可见神经侵犯，未见明确脉管癌栓。肿瘤紧邻但未累及肺内淋巴结，支气管切缘未见癌，周围肺呈阻塞性肺炎改变。\n淋巴结未见转移性癌 (0/16)\n\n肺内淋巴结 0/2\n\n肺外淋巴结 0/3\n\n(2) (下肺静脉旁淋巴结 (9区)) 0/2\n\n(4) (隆突下淋巴结 (7区)) 0/2\n\n(5) (2R区淋巴结) 0/4\n\n(6) (4R区淋巴结) 0/3\npTNM 分期：pT3N0",
+        "免疫组化结果": "免疫组化结果显示: CD56(-), CK5&6(-), CgA(-), Napsin-A(-), P40(-), P63(灶+), Syn(-), TTF1(-), Vim(3+), CK18(2+), HMB-45(-), Melan-A(-), MyoD1(-)。\n特殊染色结果显示 AB/PAS(-)",
+        "科内会诊": "否",
+        "诊断时间": "2016/7/28"
+    },
+    {
+        "病理号": 650467,
+        "病案号": 1335371,
+        "姓名": "朱国明",
+        "诊断结论": "(4) (右肺上叶)、(1) (右肺上叶尖段肿物) 冰及冰余 (参见 650467)\n肺分化差的癌，伴大片状坏死及炎细胞浸润，结合免疫组化结果，考虑为大细胞癌。未见明确脉管癌栓及神经侵犯。肿瘤最大径 5.1cm，累及脏层胸膜，与壁层胸膜形成纤维性粘连。肿瘤未累及叶、段支气管。支气管切缘未见癌。周围肺局部呈肺气肿改变。\n淋巴结未见转移癌 (0/6)\n\n肺外淋巴结 0/1\n\n(2) (4R 区淋巴结) 0/1\n\n(3) (7 区淋巴结) 0/4",
+        "免疫组化结果": "免疫组化结果显示: AE1/AE3(3+), CK7(灶+), CK18(3+), CK5/6(-), P63(-), P40(-), NapsinA(-), Syno(-), ChrA(-), CD56(-), Ki67(+50%)\nALK(-), BCL2(-), BCL6(-), C-MYC(1+), CD10(3+), CD15(粒细胞+), CD19(-), CD20(-), CD21(-), CD3(T细胞+), CD30(-), CD5(T细胞+)MUM1(-), P53(-), EMA(-)",
+        "科内会诊": "否",
+        "诊断时间": "2016/8/19"
+    },
+    {
+        "病理号": 663371,
+        "病案号": 1348380,
+        "姓名": "姚成",
+        "诊断结论": "(4) (左全肺)\n肺分化差的癌，细胞呈实性巢片状排列，未见肯定粘液分泌证据；免疫组化染色结果不支持鳞状细胞癌，伴有神经内分泌标记灶状弱表达及 TTF1 局部的表达，形态符合大细胞癌，小灶伴有神经内分泌分化；可见神经侵犯。肿瘤大小 7.5×4.5×4.5cm，位于肺门根部上叶肺内，累及并侵犯左主支气管、上叶叶段支气管，累及肺门处肺血管外膜及肺门周围脂肪组织，侵犯上叶肺实质；未累及上叶脏层胸膜，未累及上下叶支气管分叉、下叶叶段支气管及下叶肺。左主支气管切缘未见癌。上叶周围肺呈肺气肿改变。\n淋巴结转移性癌 (7/33)   淋巴结有融合，无法准确计数。\n\n肺门淋巴结 0/1\n\n上下叶间淋巴结 2/4\n\n上叶肺外淋巴结 0/2\n\n上叶肺内淋巴结 5/9\n\n下叶肺外淋巴结 0/2\n\n下叶肺内淋巴结 0/6\n\n(1) (肺门淋巴结 (10区)) 0/1\n\n(2) (隆突下淋巴结 (7区)) 0/1\n\n(3) (4L 区淋巴结) 0/6\n\n(5) (5区+6区淋巴结) 0/1\npTNM 分期：pT3N1",
+        "免疫组化结果": "AE1/AE3(2+), CK7(1+), CK18(3+), CK5/6(-), P63(-), P40(-), CD56(灶1+), ChrA(-), Syno(灶 1+), TTF1(1+), NapsinA(-), Ki-67(+60%)",
+        "科内会诊": "否",
+        "诊断时间": "2016/10/26"
+    },
+    {
+        "病理号": 669648,
+        "病案号": 1354024,
+        "姓名": "沈荣官",
+        "诊断结论": "(1) (右肺下叶)\n结合免疫组化结果，形态学符合肺大细胞癌，伴大片坏死，肿瘤大小 5.3×4×1.5cm。肿瘤累及脏层胸膜，未累及叶、段支气管，支气管切缘未见癌。\n(4) (右肺上叶肺大泡)\n肺大泡。\n淋巴结未见转移癌 (0/22)\n\n(2) (隆突下淋巴结 (7区)) 0/6\n\n(3) (2R+4R 淋巴结) 0/5\n\n肺外支气管旁淋巴结 0/6\n\n肺内支气管旁淋巴结 0/5",
+        "免疫组化结果": "AE1/AE3(2+), ALK-VentanaD5F3(-), ALK-Neg(-), CD56(-), CD99(1+), CK18(3+), CK5&6(1+), CK7(-), CgA(-), Napsin-A(-), P40(-), P63(-), Syn(-), TTF1(-), Vim(2+)",
+        "科内会诊": "否",
+        "诊断时间": "2016/11/22"
+    }
+];
+
+    // 初始化时生成患者下拉菜单和包含“切片号”的 H-Score 列表
+    const markers = ["TTF-1", "NapsinA", "p40", "CK5/6", "CD56", "Syn", "CgA", "INSM1"];
+    
+    window.onload = function() {
+        const select = document.getElementById('patientSelect');
+        patientsDatabase.forEach((patient, index) => {
+            const option = document.createElement('option');
+            option.value = index; 
+            option.text = `${patient.姓名} - ${patient.病理号}`;
+            select.appendChild(option);
+        });
+
+        // 生成带有“免疫组化切片号”的前置输入框的 H-Score 标记物列表
+        const tbody = document.getElementById('hscore-body');
+        markers.forEach((marker, index) => {
+            const idPrefix = 'marker_' + index;
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="text" class="form-control form-control-sm text-center mx-auto" style="width: 110px;" id="${idPrefix}_slice" placeholder="如: 3号"></td>
+                <td class="fw-bold">${marker}</td>
+                <td><input type="number" class="form-control h-score-input" id="${idPrefix}_p1" min="0" max="100" oninput="calcHScore('${idPrefix}')"></td>
+                <td><input type="number" class="form-control h-score-input" id="${idPrefix}_p2" min="0" max="100" oninput="calcHScore('${idPrefix}')"></td>
+                <td><input type="number" class="form-control h-score-input" id="${idPrefix}_p3" min="0" max="100" oninput="calcHScore('${idPrefix}')"></td>
+                <td class="total-score" id="${idPrefix}_total">0</td>
+            `;
+            tbody.appendChild(row);
+        });
+    };
+
+    // 控制二级分类展开/收起（有/无）
+    function toggleSubSection(prefix) {
+        const status = document.querySelector(`input[name="${prefix}_status"]:checked`).value;
+        const detailDiv = document.getElementById(`${prefix}_details`);
+        if (status === 'yes') {
+            detailDiv.style.display = 'block';
+        } else {
+            detailDiv.style.display = 'none';
+            // 清除子区域内所有已填写的输入数据（复位）
+            const textInputs = detailDiv.querySelectorAll('input[type="text"], input[type="number"]');
+            textInputs.forEach(input => input.value = '');
+            const checkboxes = detailDiv.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = false);
+            const radios = detailDiv.querySelectorAll('input[type="radio"]');
+            radios.forEach(rd => rd.checked = false);
+        }
+    }
+
+    // 选择患者时，自动填充第一部分的表单
+    function loadPatientData() {
+        const select = document.getElementById('patientSelect');
+        const index = select.value;
+        
+        if(index !== "") {
+            const data = patientsDatabase[index];
+            document.getElementById('f_name').value = data.姓名 || '';
+            document.getElementById('f_path_id').value = data.病理号 || '';
+            document.getElementById('f_med_id').value = data.病案号 || '';
+            document.getElementById('f_date').value = data.诊断时间 || '';
+            document.getElementById('f_report').value = data.诊断结论 || '';
+            document.getElementById('f_ihc').value = data.免疫组化结果 || '';
+            
+            const consultField = document.getElementById('f_consult');
+            consultField.value = data.科内会诊 || '';
+            if(data.科内会诊 === "是") {
+                consultField.classList.add("text-danger");
+                consultField.classList.remove("text-dark");
+            } else {
+                consultField.classList.remove("text-danger");
+                consultField.classList.add("text-dark");
+            }
+
+            // 重置所有组织学特征的“有/无”状态为默认“无”并隐藏
+            const prefixes = ['ne', 'adeno', 'sq', 'sarc'];
+            prefixes.forEach(p => {
+                document.getElementById(`${p}_status_no`).checked = true;
+                toggleSubSection(p);
+            });
+        }
+    }
+
+    // 计算 H-Score 的逻辑
+    function calcHScore(prefix) {
+        let p1 = parseInt(document.getElementById(prefix + '_p1').value) || 0;
+        let p2 = parseInt(document.getElementById(prefix + '_p2').value) || 0;
+        let p3 = parseInt(document.getElementById(prefix + '_p3').value) || 0;
+        
+        let score = (p1 * 1) + (p2 * 2) + (p3 * 3);
+        document.getElementById(prefix + '_total').innerText = score;
+    }
+
+    // 控制 SWI/SNF 缺失详情与 SMARCA4 面板显示的逻辑
+    function toggleLossDetails(markerId) {
+        const statusVal = document.getElementById('swi-' + markerId).value;
+        const lossDetailDiv = document.getElementById('loss-' + markerId);
+        const smarca4Panel = document.getElementById('smarca4-panel');
+        
+        if (statusVal === 'loss') {
+            lossDetailDiv.style.display = 'block';
+            if(markerId === 'brg1') {
+                smarca4Panel.style.display = 'block';
+            }
+        } else {
+            lossDetailDiv.style.display = 'none';
+            const radios = document.getElementsByName(markerId + '_loss_type');
+            radios.forEach(r => r.checked = false);
+            if(markerId === 'brg1') {
+                smarca4Panel.style.display = 'none';
+            }
+        }
+    }
+
+    // ==========================================
+    // 核心导出模块：将当前评估的一整套数据导出为单行 CSV 格式
+    // ==========================================
+    function exportToCSV() {
+        const select = document.getElementById('patientSelect');
+        if(select.value === "") {
+            alert("请先选择一位患者进行评估后再导出！");
+            return;
+        }
+
+        let headers = [];
+        let values = [];
+
+        // 统一收集器函数
+        function addField(header, value) {
+            headers.push(header);
+            let valStr = (value === null || value === undefined) ? "" : value.toString();
+            // 替换双引号为两个双引号，以防CSV格式破损
+            valStr = valStr.replace(/"/g, '""');
+            // 如果含有逗号、换行或双引号，则两端用双引号包裹
+            if (valStr.includes(",") || valStr.includes("\n") || valStr.includes("\r") || valStr.includes('"')) {
+                values.push(`"${valStr}"`);
+            } else {
+                values.push(`"${valStr}"`);
+            }
+        }
+
+        // 1. 第一部分：基本信息
+        addField("患者姓名", document.getElementById('f_name').value);
+        addField("病理号", document.getElementById('f_path_id').value);
+        addField("病案号", document.getElementById('f_med_id').value);
+        addField("诊断时间", document.getElementById('f_date').value);
+        addField("是否科内会诊", document.getElementById('f_consult').value);
+
+        // 2. 第二部分：组织学特征评估
+        // 一、 肺神经内分泌癌
+        let neStatus = document.querySelector('input[name="ne_status"]:checked').value;
+        addField("肺神经内分泌癌特征-状态", neStatus === 'yes' ? '有' : '无');
+        addField("神经内分泌-菊形团-勾选", document.getElementById('ne1').checked ? '是' : '否');
+        addField("神经内分泌-菊形团-切片号", document.getElementById('ne1_slice').value);
+        addField("神经内分泌-菊形团-占比(%)", document.getElementById('ne1_pct').value);
+        addField("神经内分泌-栅栏状-勾选", document.getElementById('ne2').checked ? '是' : '否');
+        addField("神经内分泌-栅栏状-切片号", document.getElementById('ne2_slice').value);
+        addField("神经内分泌-栅栏状-占比(%)", document.getElementById('ne2_pct').value);
+        addField("神经内分泌-器官巢状-勾选", document.getElementById('ne3').checked ? '是' : '否');
+        addField("神经内分泌-器官巢状-切片号", document.getElementById('ne3_slice').value);
+        addField("神经内分泌-器官巢状-占比(%)", document.getElementById('ne3_pct').value);
+
+        // 二、 肺腺癌
+        let adenoStatus = document.querySelector('input[name="adeno_status"]:checked').value;
+        addField("肺腺癌特征-状态", adenoStatus === 'yes' ? '有' : '无');
+        addField("肺腺癌-实体型-勾选", document.getElementById('adeno1').checked ? '是' : '否');
+        addField("肺腺癌-实体型-切片号", document.getElementById('adeno1_slice').value);
+        addField("肺腺癌-实体型-占比(%)", document.getElementById('adeno1_pct').value);
+        addField("肺腺癌-复杂腺体-勾选", document.getElementById('adeno2').checked ? '是' : '否');
+        addField("肺腺癌-复杂腺体-切片号", document.getElementById('adeno2_slice').value);
+        addField("肺腺癌-复杂腺体-占比(%)", document.getElementById('adeno2_pct').value);
+        addField("肺腺癌-其它-勾选", document.getElementById('adeno3').checked ? '是' : '否');
+        addField("肺腺癌-其它-切片号", document.getElementById('adeno3_slice').value);
+        addField("肺腺癌-其它-占比(%)", document.getElementById('adeno3_pct').value);
+        let mucinRadio = document.querySelector('input[name="mucin"]:checked');
+        addField("支持实体型腺癌关键线索-细胞内黏液", mucinRadio ? (mucinRadio.value === 'yes' ? '有' : '无') : '');
+
+        // 三、 肺鳞癌
+        let sqStatus = document.querySelector('input[name="sq_status"]:checked').value;
+        addField("肺鳞癌特征-状态", sqStatus === 'yes' ? '有' : '无');
+        addField("肺鳞癌-角化型-勾选", document.getElementById('sq1').checked ? '是' : '否');
+        addField("肺鳞癌-角化型-切片号", document.getElementById('sq1_slice').value);
+        addField("肺鳞癌-角化型-占比(%)", document.getElementById('sq1_pct').value);
+        addField("肺鳞癌-非角化型-勾选", document.getElementById('sq2').checked ? '是' : '否');
+        addField("肺鳞癌-非角化型-切片号", document.getElementById('sq2_slice').value);
+        addField("肺鳞癌-非角化型-占比(%)", document.getElementById('sq2_pct').value);
+        addField("肺鳞癌-基底样模式-勾选", document.getElementById('sq3').checked ? '是' : '否');
+        addField("肺鳞癌-基底样模式-切片号", document.getElementById('sq3_slice').value);
+        addField("肺鳞癌-基底样模式-占比(%)", document.getElementById('sq3_pct').value);
+
+        // 四、 肉瘤样癌
+        let sarcStatus = document.querySelector('input[name="sarc_status"]:checked').value;
+        addField("肉瘤样癌与其他多形性改变-状态", sarcStatus === 'yes' ? '有' : '无');
+        addField("肉瘤样癌-梭形细胞-勾选", document.getElementById('sarc1').checked ? '是' : '否');
+        addField("肉瘤样癌-梭形细胞-切片号", document.getElementById('sarc1_slice').value);
+        addField("肉瘤样癌-梭形细胞-占比(%)", document.getElementById('sarc1_pct').value);
+        addField("肉瘤样癌-多核巨细胞-勾选", document.getElementById('sarc2').checked ? '是' : '否');
+        addField("肉瘤样癌-多核巨细胞-切片号", document.getElementById('sarc2_slice').value);
+        addField("肉瘤样癌-多核巨细胞-占比(%)", document.getElementById('sarc2_pct').value);
+        addField("肉瘤样癌-横纹肌样细胞-勾选", document.getElementById('sarc3').checked ? '是' : '否');
+        addField("肉瘤样癌-横纹肌样细胞-切片号", document.getElementById('sarc3_slice').value);
+        addField("肉瘤样癌-横纹肌样细胞-占比(%)", document.getElementById('sarc3_pct').value);
+
+        // 3. 第三部分：免疫组化定量 H-Score
+        markers.forEach((marker, index) => {
+            let idPrefix = 'marker_' + index;
+            addField(`${marker}-组化切片号`, document.getElementById(idPrefix + '_slice').value);
+            addField(`${marker}-弱阳性1+(%)`, document.getElementById(idPrefix + '_p1').value);
+            addField(`${marker}-中阳性2+(%)`, document.getElementById(idPrefix + '_p2').value);
+            addField(`${marker}-强阳性3+(%)`, document.getElementById(idPrefix + '_p3').value);
+            addField(`${marker}-总分(H-Score)`, document.getElementById(idPrefix + '_total').innerText);
+        });
+
+        // SWI/SNF 模块
+        let arid1a = document.getElementById('swi-arid1a').value;
+        let arid1a_loss = document.querySelector('input[name="arid1a_loss_type"]:checked');
+        addField("ARID1A-表达状态", arid1a === 'intact' ? '完整表达' : '表达缺失');
+        addField("ARID1A-缺失详情", arid1a === 'loss' && arid1a_loss ? (arid1a_loss.value === 'complete' ? '完全缺失' : '部分缺失') : '');
+
+        let ini1 = document.getElementById('swi-ini1').value;
+        let ini1_loss = document.querySelector('input[name="ini1_loss_type"]:checked');
+        addField("INI1-表达状态", ini1 === 'intact' ? '完整表达' : '表达缺失');
+        addField("INI1-缺失详情", ini1 === 'loss' && ini1_loss ? (ini1_loss.value === 'complete' ? '完全缺失' : '部分缺失') : '');
+
+        let brg1 = document.getElementById('swi-brg1').value;
+        let brg1_loss = document.querySelector('input[name="brg1_loss_type"]:checked');
+        addField("BRG1-表达状态", brg1 === 'intact' ? '完整表达' : '表达缺失');
+        addField("BRG1-缺失详情", brg1 === 'loss' && brg1_loss ? (brg1_loss.value === 'complete' ? '完全缺失' : '部分缺失') : '');
+
+        // SMARCA4-UT 鉴别面板 (仅在 brg1 为 loss 时导出值，否则留空)
+        if (brg1 === 'loss') {
+            let brm = document.querySelector('input[name="brm"]:checked');
+            let cd34 = document.querySelector('input[name="cd34"]:checked');
+            let sox2 = document.querySelector('input[name="sox2"]:checked');
+            let sall4 = document.querySelector('input[name="sall4"]:checked');
+            let cldn4 = document.querySelector('input[name="cldn4"]:checked');
+            addField("SMARCA2_BRM", brm ? brm.value : '');
+            addField("CD34", cd34 ? cd34.value : '');
+            addField("SOX2", sox2 ? sox2.value : '');
+            addField("SALL4", sall4 ? sall4.value : '');
+            addField("Claudin-4", cldn4 ? cldn4.value : '');
+        } else {
+            addField("SMARCA2_BRM", '');
+            addField("CD34", '');
+            addField("SOX2", '');
+            addField("SALL4", '');
+            addField("Claudin-4", '');
+        }
+
+        // 4. 第四部分：复阅结论
+        let conclusionSel = document.getElementById('conclusion_select');
+        addField("综合复阅结论", conclusionSel.selectedIndex >= 0 ? conclusionSel.options[conclusionSel.selectedIndex].text : '');
+        addField("复阅意见及备注说明", document.getElementById('review_notes').value);
+
+        // 5. 组装 CSV 文本并添加 UTF-8 BOM (﻿) 防止 Excel 乱码
+        let csvContent = "﻿" + headers.join(",") + "\n" + values.join(",");
+
+        // 6. 浏览器前端模拟一键下载
+        let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        let url = URL.createObjectURL(blob);
+        let link = document.createElement("a");
+        link.setAttribute("href", url);
+        
+        let patientName = document.getElementById('f_name').value;
+        let pathId = document.getElementById('f_path_id').value;
+        link.setAttribute("download", `LCC复阅评估_${patientName}_${pathId}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
